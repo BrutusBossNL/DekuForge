@@ -100,6 +100,9 @@ jumps, heart, wallet and magic refills. Inventory holds the individual edits
 for unlocked bottles, magic beans and Scrub seeds. Timers & minigames contains
 the shared countdown freeze and **Instant fish catch**, which skips reeling
 once you hook a fish at the fishing pond.
+**Catch choice** uses the game's normal result by default. The two species
+options select the pond's recorded catch, and **Biggest** records the hooked
+fish's maximum configured size.
 Bottle edits apply once and can be kept with an in-game save. Equipment
 options cover charged spin range, magic spin charge and bomb arrows. Bomb
 arrows require adult Link's bow. The separate explosive Deku seed option

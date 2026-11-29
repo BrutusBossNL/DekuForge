@@ -18,10 +18,15 @@ also check the tested Preview commit and record exactly what carried over.
 - Maintain a project changelog with release comparisons, validation and named
   credits. The contribution guide and PR template explain how to keep it current.
 - Thank contributors in the project README and welcome help of all kinds.
+- Add a fishing catch choice for native results, bass, Hyrule Loach or the
+  hooked fish's maximum configured size.
 
 ### Patches (fixes)
 
-- None recorded.
+- Restore automatic heart refill by reading Link's live health from his combat
+  actor. The refill reads the current capacity and only applies while Link is alive.
+- Request the fishing game's normal landing transition after a successful hook
+  when Instant fish catch is enabled.
 
 ### Preview-to-Stable (tested)
 

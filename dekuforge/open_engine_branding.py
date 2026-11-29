@@ -116,8 +116,9 @@ def prepare(source, output):
     resource_include = f'#include "{(ROOT / "engine_overrides/independent/resources.h").as_posix()}"'
     projectile_include = f'#include "{(ROOT / "engine_overrides/independent/projectiles.h").as_posix()}"'
     aura_include = f'#include "{(ROOT / "engine_overrides/independent/projectile_aura.h").as_posix()}"'
+    fishing_include = f'#include "{(ROOT / "engine_overrides/independent/fishing.h").as_posix()}"'
     world_include = f'#include "{(ROOT / "engine_overrides/independent/world_markers.h").as_posix()}"'
-    menu = '\n'.join((sprint_include, resource_include, projectile_include, world_include, menu))
+    menu = '\n'.join((sprint_include, resource_include, projectile_include, fishing_include, world_include, menu))
     menu = _replace(menu, 'namespace mkwvk {', aura_include + '\nnamespace mkwvk {')
     menu = _replace(menu, '    return cheats_on() || v < 0 ? v : 0;', '    return 0;')
     menu = _replace(menu, 'int menu_heart_protection() {\n    const int v = protect_hearts.load(std::memory_order_relaxed);',
@@ -139,6 +140,7 @@ def prepare(source, output):
     menu = _replace(menu, 'const char* tx_auto_run(int v)',
                     '''static int df_sprint_mode, df_air_jump;
 static int df_resources[DF_RESOURCE_OPTIONS];
+static int df_catch_choice;
 static int df_spin_range, df_spin_charge;
 static int df_bomb_arrows, df_explosive_seeds;
 static int df_world[7];
@@ -156,6 +158,10 @@ const char* tx_spin_range(int v) {
     return labels[std::clamp(v, 0, 3)];
 }
 const char* tx_spin_charge(int v) { return v ? "Instant" : "Normal"; }
+const char* tx_catch_choice(int v) {
+    static const char* const names[] = {"Game default", "Always bass", "Always Hyrule Loach", "Biggest"};
+    return names[std::clamp(v, int(DF_CATCH_DEFAULT), int(DF_CATCH_BIGGEST))];
+}
 static int df_bottles[DF_BOTTLES] = {-1, -1, -1, -1, -1};
 static int df_bottle_edit[DF_BOTTLES];
 static int df_bottle_slot(const int* value) {
@@ -178,6 +184,7 @@ const char* tx_auto_run(int v)''')
     std::lock_guard lk(menu_mu);
     if (id == DF_OPT_L3_SPRINT) return df_sprint_mode;
     if (id == DF_OPT_AIR_JUMP) return cheats_on() && df_air_jump;
+    if (id == DF_OPT_CATCH_CHOICE) return cheats_on() ? df_catch_choice : DF_CATCH_DEFAULT;
     if (id == DF_OPT_WORLD) {
         int mask = 0;
         if (cheats_on() && df_world_ready())
@@ -211,6 +218,8 @@ const char* tx_auto_run(int v)''')
      "Freezes the shared event and minigame countdown while it is running.", nullptr, false, true},
     {TAB_DEBUG, "Instant fish catch", &df_resources[DF_RESOURCE_FISH], 0, 1, 1, tx_onoff,
      "Lands the fish immediately after you hook it in the fishing minigame.", nullptr, false, true},
+    {TAB_DEBUG, "Catch choice", &df_catch_choice, DF_CATCH_DEFAULT, DF_CATCH_BIGGEST, 1, tx_catch_choice,
+     "Choose the species recorded by the pond or record the maximum size for the hooked fish.", nullptr, false, true},
     {TAB_DEBUG, "Refill magic", &df_resources[DF_RESOURCE_MAGIC], 0, 1, 1, tx_onoff,
      "Refills the unlocked magic meter up to its current capacity.", nullptr, false, true},
 #define DF_RESOURCE_ROW(id, label, ...) \\
@@ -258,6 +267,7 @@ int df_cheat_group(const Row& row) {
     if (df_world_row(value)) return DF_WORLD;
     if (df_bottle_slot(value) >= 0) return DF_INVENTORY;
     if (value == &df_air_jump) return DF_LINK;
+    if (value == &df_catch_choice) return DF_TIMERS;
     for (int i = 0; i < DF_RESOURCE_OPTIONS; ++i) {
         if (value != &df_resources[i]) continue;
         switch (i) {
@@ -456,23 +466,24 @@ static int move_stick_held;''')
         __atomic_store_n(&flight_input, flight, __ATOMIC_RELAXED);''')
     files['nn_hid.c'] = hid
     replay = (source / 'gpu/vk/vk_replay.cpp').read_text(encoding='utf-8')
-    replay = '\n'.join((sprint_include, resource_include, projectile_include, world_include, replay))
+    replay = '\n'.join((sprint_include, resource_include, projectile_include, fishing_include, world_include, replay))
     replay = _replace(replay, '        if (id == HOS_OPT_AUTO_RUN)',
                       '''        extern int menu_dekuforge_option(int);
         if (id == DF_OPT_L3_SPRINT || id == DF_OPT_RESOURCE_MASK || id == DF_OPT_BOTTLE_EDITS ||
-            id == DF_OPT_SPIN || id == DF_OPT_EXPLOSIVE_SHOTS || id == DF_OPT_AIR_JUMP || id == DF_OPT_WORLD)
+            id == DF_OPT_SPIN || id == DF_OPT_EXPLOSIVE_SHOTS || id == DF_OPT_AIR_JUMP ||
+            id == DF_OPT_WORLD || id == DF_OPT_CATCH_CHOICE)
             return menu_dekuforge_option(id);
         if (id == HOS_OPT_AUTO_RUN)''')
     files['vk_replay.cpp'] = replay
     host = (source / 'host/hos_main.c').read_text(encoding='utf-8')
     host = _replace(host, 'static void oot_update_player_cheats(Ctx *c,',
                     '\n'.join(('#define DF_SPRINT_HOST', sprint_include, '#define DF_RESOURCE_HOST', resource_include, '#define DF_PROJECTILE_HOST',
-                               projectile_include, '#define DF_WORLD_HOST', world_include,
+                               projectile_include, '#define DF_FISHING_HOST', fishing_include, '#define DF_WORLD_HOST', world_include,
                                'static void oot_update_player_cheats(Ctx *c,')))
     host = _replace(host, '    hos_mods_init(image);', '    df_world_init();\n    hos_mods_init(image);')
     host = _replace(host, '    oot_player_speed(c, components);',
                     '''    oot_player_speed(c, components);
-    df_refill_resources(c, actor, rx_option(DF_OPT_RESOURCE_MASK, 0), rx_option(DF_OPT_BOTTLE_EDITS, -1));''')
+    df_refill_resources(c, components, rx_option(DF_OPT_RESOURCE_MASK, 0), rx_option(DF_OPT_BOTTLE_EDITS, -1));''')
     host = _replace(host, '    if (percent < 100 || percent > 400) percent = 100;',
                     '    if (percent < 100 || percent > 500) percent = 100;')
     host = _replace(host, '''    int hos_move_stick_held(void);   /* host/nn_hid.c */
@@ -572,6 +583,24 @@ static int move_stick_held;''')
             if (!strcmp(l.code, row[0]))
                 for (size_t i = 0; i < sizeof group_labels / sizeof *group_labels; ++i)
                     t[lang]->exact.emplace(group_labels[i], row[i + 1]);
+        static const char* const fishing_labels[] = {
+            "Catch choice", "Game default", "Always bass", "Always Hyrule Loach", "Biggest",
+            "Choose the species recorded by the pond or record the maximum size for the hooked fish.",
+        };
+        static const char* const fishing_translations[][7] = {
+            {"nl", "Vangstkeuze", "Spelstandaard", "Altijd vis", "Altijd Hyrule Loach", "Grootste",
+             "Kies welke vissoort de vijver registreert of registreer de maximale maat voor de gehaakte vis."},
+            {"de", "Fangauswahl", "Spielstandard", "Immer Barsch", "Immer Hyrule-Schmerle", "Größter Fang",
+             "Wähle die für den Teich erfasste Fischart oder erfasse die maximale Größe des gehakten Fischs."},
+            {"es", "Tipo de captura", "Predeterminado", "Siempre lubina", "Siempre locha de Hyrule", "Tamaño máximo",
+             "Elige la especie registrada o registra el tamaño máximo del pez enganchado."},
+            {"fr", "Choix de la prise", "Par défaut", "Toujours un bar", "Toujours une loche d’Hyrule", "Taille maximale",
+             "Choisissez l’espèce enregistrée ou la taille maximale du poisson accroché."},
+        };
+        for (const auto& row : fishing_translations)
+            if (!strcmp(l.code, row[0]))
+                for (size_t i = 0; i < sizeof fishing_labels / sizeof *fishing_labels; ++i)
+                    t[lang]->exact.emplace(fishing_labels[i], row[i + 1]);
         if (!strcmp(l.code, "nl")) {
             static const char* const cheats[][2] = {
                 {"L3 sprint", "Sprinten met L3"}, {"Hold L3", "L3 vasthouden"}, {"Click to toggle", "Klikken om te wisselen"},
@@ -760,6 +789,7 @@ def configure(module, source, work):
             deps += Path(mapping[str(source / 'gpu/vk/vk_ui.h')]).read_bytes()
             deps += (ROOT / 'engine_overrides/independent/sprint.h').read_bytes()
             deps += (ROOT / 'engine_overrides/independent/resources.h').read_bytes()
+            deps += (ROOT / 'engine_overrides/independent/fishing.h').read_bytes()
             deps += (ROOT / 'engine_overrides/independent/projectiles.h').read_bytes()
             deps += (ROOT / 'engine_overrides/independent/projectile_aura.h').read_bytes()
             deps += (ROOT / 'engine_overrides/independent/world_markers.h').read_bytes()

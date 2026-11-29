@@ -35,7 +35,7 @@ static int df_actor_named(Ctx *c, uint64_t actor, const char *expected) {
     return 1;
 }
 
-static uint64_t df_projectile_call(Ctx *c, uint64_t target, const uint64_t *arguments, unsigned count) {
+static uint64_t df_call_guest(Ctx *c, uint64_t target, const uint64_t *arguments, unsigned count) {
     A64Fn call = a64_lookup(target);
     if (!call) return 0;
     const Ctx original = *c;
@@ -89,7 +89,7 @@ static void df_track_projectile(Ctx *c, uint64_t component, int seed_only) {
         if (!scratch) scratch = hos_sys_alloc(16, 16);
         recomp_store64(c, scratch, 0x83ded120ULL);
         const uint64_t params[] = {blackboard, scratch};
-        const uint64_t type = df_projectile_call(c, 0x80c929b0ULL, params, 2);
+        const uint64_t type = df_call_guest(c, 0x80c929b0ULL, params, 2);
         if (!hos_mem_region(type, 4) || recomp_load32(c, type)) return;
     }
     const uint32_t state = recomp_load32(c, component + 0x24);
@@ -191,17 +191,17 @@ void df_guest_projectile_frame(Ctx *c) {
             const unsigned state = hos_mem_region(request, 4) ? recomp_load32(c, request) & 0xffff : 0;
             if (state == 3) {
                 const uint64_t collect[] = {handle, 1, 0};
-                const uint64_t bomb = df_projectile_call(c, 0x83acefd0ULL, collect, 3);
+                const uint64_t bomb = df_call_guest(c, 0x83acefd0ULL, collect, 3);
                 const uint64_t chem = df_pointer(c, df_pointer(c, bomb + 0x270) + 0x198);
                 if (df_actor_named(c, bomb, "Item_Bomb") && chem) {
                     const uint64_t explode[] = {chem, 2, UINT64_MAX, 0x7fc00000u, 0};
-                    df_projectile_call(c, 0x82dff620ULL, explode, 5);
+                    df_call_guest(c, 0x82dff620ULL, explode, 5);
                     hos_log("cheats: projectile impact detonated");
                 }
                 pending[i] = 0;
             } else if (!request || state == 4 || now - pending[i] > 5000000000LL) {
                 const uint64_t release[] = {handle, 1};
-                if (request) df_projectile_call(c, 0x80b4fa30ULL, release, 2);
+                if (request) df_call_guest(c, 0x80b4fa30ULL, release, 2);
                 pending[i] = 0;
             }
         }
@@ -219,7 +219,7 @@ void df_guest_projectile_frame(Ctx *c) {
         recomp_store64(c, arg + 0x40, 0x83d0f6a4ULL);
         recomp_store8(c, arg + 0x98, 3);
         const uint64_t create[] = {manager, name, arg, handle, 1, 0, 0, 0};
-        df_projectile_call(c, 0x80392a70ULL, create, 8);
+        df_call_guest(c, 0x80392a70ULL, create, 8);
         if (df_pointer(c, handle)) pending[i] = now;
     }
 }

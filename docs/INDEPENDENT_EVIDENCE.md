@@ -411,3 +411,51 @@ the existing retry path. On Windows Radeon devices the existing texture
 reclaimer starts responding at 12.5% of the commit budget, bounded to
 2,560?8,192 MiB. Users with an explicit override keep their own value. Affected
 Radeon hardware still needs a retest.
+
+## 2026-11-29 — Local issue reproduction with retained saves
+
+Windows, Vulkan, RTX 2080 (NVIDIA driver 617.42), engine 0.1.0-independent.16
+and game 1.1.1. The isolated tests used copied saves and restored pipelines on
+creation. They exercised the following routes.
+
+- [#5](https://github.com/BrutusBossNL/DekuForge/issues/5) — Young Link
+  crossed the drawbridge from Hyrule Field into Castle Town and reached the
+  fountain area without a crash.
+- [#7](https://github.com/BrutusBossNL/DekuForge/issues/7) — The ranch
+  exterior rendered and the session remained running. The archive had no
+  equivalent ranch save for the reported reload sequence.
+- [#15](https://github.com/BrutusBossNL/DekuForge/issues/15) — The archive
+  had no child-era save near either reported story scene. The two cutscenes
+  still require a targeted playback test.
+- [#16](https://github.com/BrutusBossNL/DekuForge/issues/16) — A pre-clear
+  save reached the Wolfos encounter. Two 20-second intervals around the
+  entrance averaged 47.7 and 45.8 FPS. The temple log includes individual
+  slow submissions up to 177 ms. The full tunnel sequence remains untested.
+- [#17](https://github.com/BrutusBossNL/DekuForge/issues/17) — The standard
+  Kakariko-to-Hyrule Field exit loaded on foot, and gameplay resumed. The
+  mounted route and Radeon device loss still require a retest.
+
+The local tests leave the RX 9070 XT and RX 9070 GRE reports open.
+
+## 2026-11-29 — Automatic heart refill
+
+Engine 0.1.0-independent.16 left adult Link at 40 of 48 health units with
+both Cheat Manager switches enabled. Its refill code read the life pointer
+from Link's movement actor, which had an empty slot. Engine
+0.1.0-independent.17 reads the life pair from Link's combat actor. Loading
+the same damaged Graveyard save in the isolated Windows test runtime
+left Link at 10 hearts with the option off and refilled all 12 hearts
+after enabling it in-game. Both runs used the RTX 2080 and driver 617.42.
+The native fixture also covers an increased capacity, a disabled option,
+a non-player actor and zero health.
+
+## Fishing landing transition and catch choice
+
+The previous immediate-landing hook selected a fish action. A player report
+showed that its animation could play while the fight stayed active. The
+replacement requests the native landing phase from the hooked lure. The
+species options change the pond result without changing the fish actor that
+bites. The maximum-size option uses the native fish-parameter getter.
+The native fixture covers the transition, a disabled option, an unhooked
+lure, a pending escape, the species choices and the maximum-size result.
+The complete fishing encounter still needs a gameplay pass.

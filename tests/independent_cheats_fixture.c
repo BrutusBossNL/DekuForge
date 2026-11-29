@@ -42,7 +42,9 @@ static void ReleaseSRWLockExclusive(SRWLOCK *lock) { (void)lock; }
 static void AcquireSRWLockShared(SRWLOCK *lock) { (void)lock; }
 static void ReleaseSRWLockShared(SRWLOCK *lock) { (void)lock; }
 typedef void (*A64Fn)(Ctx *);
-static A64Fn a64_lookup(uint64_t address) { (void)address; return NULL; }
+static uint64_t fish_config, fish_maximum;
+static void fish_maximum_entry(Ctx *c) { c->x[0] = c->x[0] == fish_config ? fish_maximum : 0; }
+static A64Fn a64_lookup(uint64_t address) { return address == 0x82d65530ULL ? fish_maximum_entry : NULL; }
 static uint64_t hos_sys_alloc(unsigned size, unsigned alignment) { (void)alignment; return alloc(size); }
 static int oot_item_count(Ctx *c, const char *item) { (void)c; (void)item; return 0; }
 static int oot_gamedata_bool(Ctx *c, uint32_t hash, int *value) {
@@ -53,9 +55,13 @@ static void recomp_store64(Ctx *c, uint64_t a, uint64_t v) { (void)c; wr64(a, v)
 #define HOS_WRITTEN(address, size) ((void)0)
 #define DF_PROJECTILE_HOST
 #include "engine_overrides/independent/projectiles.h"
+static int catch_choice;
+#define DF_FISHING_HOST
+#include "engine_overrides/independent/fishing.h"
 int rx_option(int id, int otherwise) {
     if (id == DF_OPT_RESOURCE_MASK) return resource_mask;
     if (id == DF_OPT_EXPLOSIVE_SHOTS) return projectile_modes;
+    if (id == DF_OPT_CATCH_CHOICE) return catch_choice;
     return otherwise;
 }
 
@@ -101,36 +107,108 @@ static uint64_t entry(uint64_t mgr,int offs,uint32_t hash,uint32_t index,uint32_
 static void value_f(uint64_t a,float f) { memcpy(guest+a,&f,4); }
 static float read_f(uint64_t a) { float f;memcpy(&f,guest+a,4);return f; }
 
-static void fishing_condition(void) {
-    static const char ref[] =
-        "Work/BSA/ConditionContainer/Animal_Fish_Bass_IfImmediateGet.game__bsa__ConditionContainer.gyml";
-    const uint64_t seq = alloc(0x18), config = alloc(0xbc), path = alloc(sizeof ref);
+static void refill_hearts(void) {
+    const uint64_t manager = alloc(1024), singleton = alloc(8);
+    wr64(OOT_GAMEDATA_SLOT, singleton);
+    wr64(singleton, manager);
+    table(manager, DF_DATA_COUNT, 1259, 40);
+    const uint64_t saved = entry(manager, DF_DATA_COUNT, 0xfbe01da1u, 964, 40, 28);
+    const uint64_t components = alloc(0x2c0), combat = alloc(7192), life = alloc(32);
+    wr64(components + 0x2b8, combat);
+    wr64(combat + 16, alloc(96));
+    wr64(combat + 7184, life);
+    wr64(life, 0x84b83438ULL);
+    wr64(life + 16, 0x84b83438ULL);
+    recomp_store32(0, life + 12, 0x31ab5580u);
+    recomp_store32(0, life + 28, 0xfbe01da1u);
+    recomp_store32(0, saved, 16);
+    recomp_store32(0, life + 24, 16);
+    recomp_store32(0, life + 8, 12);
+    const unsigned enabled = 1u << DF_RESOURCE_HEARTS;
+    df_refill_resources(0, components, enabled, -1);
+    assert(recomp_load32(0, life + 8) == 12);
+    link_actor = combat;
+    df_refill_resources(0, components, 0, -1);
+    assert(recomp_load32(0, life + 8) == 12);
+    df_refill_resources(0, components, enabled, -1);
+    assert(recomp_load32(0, life + 8) == 16);
+    recomp_store32(0, life + 24, 20);
+    recomp_store32(0, saved, 20);
+    df_refill_resources(0, components, enabled, -1);
+    assert(recomp_load32(0, life + 8) == 20);
+    recomp_store32(0, life + 8, 0);
+    df_refill_resources(0, components, enabled, -1);
+    assert(recomp_load32(0, life + 8) == 0);
+}
+
+static void fishing(void) {
+    static const char bass[] = "Animal_Fish_Bass";
+    const uint64_t action = alloc(0x28), actor = alloc(0x278);
+    const uint64_t name = alloc(sizeof bass), lure = alloc(DF_LURE_REQUEST + 4);
     Ctx c = {0};
-    c.x[22] = seq;
-    wr64(seq + 0x10, config);
-    wr64(config + 0x90, path);
-    memcpy(guest + path, ref, sizeof ref);
-    recomp_store8(&c, config + 0xbb, 1);
+    c.x[19] = action;
+    wr64(action + 0x18, actor);
+    wr64(action + 0x20, lure);
+    wr64(actor + 0x20, name);
+    memcpy(guest + name, bass, sizeof bass);
+    recomp_store8(&c, lure + DF_LURE_ACTIVE, 1);
+    recomp_store32(&c, lure + DF_LURE_PHASE, 4);
+    recomp_store32(&c, lure + DF_LURE_REQUEST, DF_LURE_FIGHTING);
     resource_mask = 1 << DF_RESOURCE_TIMER;
-    df_guest_fishing_condition(&c);
-    assert(c.x[27] == 0);
+    df_guest_land_fish(&c);
+    assert(recomp_load32(&c, lure + DF_LURE_REQUEST) == DF_LURE_FIGHTING);
     resource_mask = 1 << DF_RESOURCE_FISH;
-    df_guest_fishing_condition(&c);
-    assert(c.x[27] == 1);
-    c.x[27] = 0;
-    recomp_store8(&c, path + sizeof ref - 1, 'X');
-    df_guest_fishing_condition(&c);
-    assert(c.x[27] == 0);
-    recomp_store8(&c, path + sizeof ref - 1, 0);
-    recomp_store8(&c, config + 0xbb, 0);
-    df_guest_fishing_condition(&c);
-    assert(c.x[27] == 0);
+    df_guest_land_fish(&c);
+    assert(recomp_load32(&c, lure + DF_LURE_REQUEST) == DF_LURE_FIGHTING);
+    recomp_store32(&c, lure + DF_LURE_PHASE, DF_LURE_FIGHTING);
+    recomp_store32(&c, lure + DF_LURE_REQUEST, 7);
+    df_guest_land_fish(&c);
+    assert(recomp_load32(&c, lure + DF_LURE_REQUEST) == 7);
+    recomp_store32(&c, lure + DF_LURE_REQUEST, DF_LURE_FIGHTING);
+    df_guest_land_fish(&c);
+    assert(recomp_load32(&c, lure + DF_LURE_REQUEST) == DF_LURE_LAND);
     resource_mask = 0;
+
+    c.x[8] = 1;
+    df_guest_catch_species(&c);
+    assert(c.x[8] == 1);
+    catch_choice = DF_CATCH_BASS;
+    df_guest_catch_species(&c);
+    assert(c.x[8] == 0);
+    catch_choice = DF_CATCH_LOACH;
+    df_guest_catch_species(&c);
+    assert(c.x[8] == 1);
+    c.x[8] = 9;
+    df_guest_catch_species(&c);
+    assert(c.x[8] == 9);
+
+    const uint64_t frame = alloc(32), handle = alloc(32);
+    const uint64_t components = alloc(0x220), parameters = alloc(0x28);
+    c.x[29] = frame;
+    wr64(frame + 0x18, handle);
+    wr64(handle + 0x18, actor);
+    wr64(actor + 0x270, components);
+    wr64(components + 0x218, parameters);
+    fish_config = alloc(0x297);
+    wr64(parameters + 0x20, fish_config);
+    fish_maximum = alloc(4);
+    recomp_store32(&c, fish_maximum, 63);
+    c.x[0] = 29;
+    df_guest_catch_size(&c);
+    assert(c.x[0] == 29);
+    catch_choice = DF_CATCH_BIGGEST;
+    df_guest_catch_size(&c);
+    assert(c.x[0] == 63);
+    c.x[0] = 0;
+    df_guest_catch_size(&c);
+    assert(c.x[0] == 0);
+    catch_choice = DF_CATCH_DEFAULT;
 }
 
 int main(void) {
-    fishing_condition();
+    fishing();
     projectile_aura_release();
+    refill_hearts();
     Ctx input = {0};
     input.x[19] = alloc(0x20);
     link_actor = alloc(24);

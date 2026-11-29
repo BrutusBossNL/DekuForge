@@ -103,25 +103,6 @@ void df_guest_air_jump(Ctx *c) {
     hos_log("cheats: player jump impulse applied");
 }
 
-void df_guest_fishing_condition(Ctx *c) {
-    int rx_option(int id, int otherwise);
-    if (!(rx_option(DF_OPT_RESOURCE_MASK, 0) & (1 << DF_RESOURCE_FISH))) return;
-
-    /* The battle sequence for both fish species has a dedicated condition
-     * for immediate landing. Override only its evaluated result (w27). */
-    static const char condition[] =
-        "Work/BSA/ConditionContainer/Animal_Fish_Bass_IfImmediateGet.game__bsa__ConditionContainer.gyml";
-    const uint64_t sequence = c->x[22];
-    if (!hos_mem_region(sequence, 0x18)) return;
-    const uint64_t config = recomp_load64(c, sequence + 0x10);
-    if (!hos_mem_region(config, 0xbc) || !(recomp_load8(c, config + 0xbb) & 1)) return;
-    const uint64_t path = recomp_load64(c, config + 0x90);
-    if (!hos_mem_region(path, sizeof condition)) return;
-    for (unsigned i = 0; i < sizeof condition; ++i)
-        if (recomp_load8(c, path + i) != (unsigned char)condition[i]) return;
-    c->x[27] = 1;
-}
-
 void df_guest_magic(Ctx *c) {
     int rx_option(int id, int otherwise);
     if (!(rx_option(DF_OPT_RESOURCE_MASK, 0) & (1 << DF_RESOURCE_MAGIC))) return;
@@ -177,9 +158,14 @@ void df_guest_spin_range(Ctx *c) {
     memcpy(c->vreg[1], &radius, sizeof(radius));
 }
 
-static void df_refill_hearts(Ctx *c, uint64_t actor, uint64_t manager) {
-    if (!hos_mem_region(actor + 7184, 8)) return;
-    const uint64_t life = recomp_load64(c, actor + 7184);
+static void df_refill_hearts(Ctx *c, uint64_t components, uint64_t manager) {
+    // Link's combat actor owns the life pair. The movement actor passed to
+    // the player update has the same slot offset but no life data there.
+    const uint64_t combat_actor = df_pointer(c, components + 0x2b8);
+    if (!combat_actor || !hos_mem_region(combat_actor, 24)) return;
+    const uint64_t resource = df_pointer(c, combat_actor + 16);
+    if (!resource || !hos_mem_region(resource + 88, 7) || !hos_oot_is_player(c, combat_actor)) return;
+    const uint64_t life = df_pointer(c, combat_actor + 7184);
     if (!life || !hos_mem_region(life, 32)) return;
     const uint64_t vtable = 0x84b83438ULL;
     if (recomp_load64(c, life) != vtable || recomp_load32(c, life + 12) != 0x31ab5580u ||
@@ -247,7 +233,7 @@ static int df_bottle_update(Ctx *c, uint64_t manager, unsigned slot, unsigned ch
     return -1;
 }
 
-static void df_refill_resources(Ctx *c, uint64_t actor, unsigned mask, int bottle_edits) {
+static void df_refill_resources(Ctx *c, uint64_t components, unsigned mask, int bottle_edits) {
     if (!mask && bottle_edits < 0) {
         df_freeze_timer(c, 0, 0);
         return;
@@ -274,7 +260,7 @@ static void df_refill_resources(Ctx *c, uint64_t actor, unsigned mask, int bottl
             }
         }
     }
-    if (mask & (1u << DF_RESOURCE_HEARTS)) df_refill_hearts(c, actor, manager);
+    if (mask & (1u << DF_RESOURCE_HEARTS)) df_refill_hearts(c, components, manager);
     df_freeze_timer(c, manager, (mask & (1u << DF_RESOURCE_TIMER)) != 0);
     static const struct {
         uint32_t hash, index, cap_hash, cap_index, flag_hash, flag_index, limit;
