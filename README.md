@@ -2,7 +2,7 @@
 
 # DekuForge
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com/game/dekuforge"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 **Reforging a legend.** DekuForge builds a local Windows game from your own
 game archive. Main uses the independent build path with the pinned GPL Hookshot
@@ -84,7 +84,7 @@ and 5× settings.
 Starting with Preview 0.4.7-preview.1, L3 starts a sprint without rolling or
 dodging first. The game's regular dodge button keeps its usual behavior.
 
-### Adventure recap (Experimental)
+### Adventure recap (Preview)
 
 **Play** opens a read-only recap of the latest supported save from the active
 build. It follows the launcher language and shows story milestones, side quests,
@@ -175,6 +175,12 @@ textures earlier under Windows memory pressure. The reported crashes still
 need a retest on the Radeon RX 9070 XT configuration.
 [Hyrule Town crash (#5)](https://github.com/BrutusBossNL/DekuForge/issues/5),
 [Lon Lon Ranch reload crash (#7)](https://github.com/BrutusBossNL/DekuForge/issues/7).
+
+On a Radeon RX 9070 GRE, three reports track cutscene audio and rendering,
+Forest Temple stutter, and a Vulkan device loss while entering Hyrule Field.
+[Cutscene audio and rendering (#15)](https://github.com/BrutusBossNL/DekuForge/issues/15),
+[Forest Temple stutter (#16)](https://github.com/BrutusBossNL/DekuForge/issues/16),
+[Hyrule Field device loss (#17)](https://github.com/BrutusBossNL/DekuForge/issues/17).
 
 Report new issues through the launcher, including from its crash prompt.
 After a direct GitHub submission, the launcher shows a read-only copy of the

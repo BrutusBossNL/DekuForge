@@ -55,7 +55,7 @@ operate on the detected destination profile.
 
 ## Adventure recap
 
-In Experimental, **Play** opens the recap inside the launcher. **Continue to
+In Preview, **Play** opens the recap inside the launcher. **Continue to
 game** starts the selected game through the standard launch path, including
 enabled mods. The recap reads game version 1.1.1 saves from the account the
 independent Windows build uses. Imported saves work after they are copied into

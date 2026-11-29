@@ -15,12 +15,6 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### New
 
-- Show a localized adventure recap before launching the active Windows build.
-  Read the newest compatible save, show story milestones, side quests and
-  collectible totals, and let players continue through the normal launch path.
-- Copy a localized completion message and the RecompLauncher link from the
-  adventure recap for sharing on social media.
-
 - Maintain a project changelog with release comparisons, validation and named
   credits. The contribution guide and PR template explain how to keep it current.
 - Thank contributors in the project README and welcome help of all kinds.
@@ -36,6 +30,38 @@ also check the tested Preview commit and record exactly what carried over.
 ### Thank you
 
 - No additional PR or issue credits in this interval.
+
+## v0.4.8-preview.1
+
+[Changes since v0.4.7-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.7-preview.1...v0.4.8-preview.1)
+
+### New
+
+- Open a localized adventure recap before launching the active Windows build.
+  It reads the newest compatible save and shows story, side-quest and
+  collectible progress. Continue uses the existing game launch path.
+- Copy a localized completion message and the RecompLauncher link for sharing.
+- The README badge opens DekuForge's RecompLauncher listing.
+
+### Patches (fixes)
+
+- Use a single Windows ZIP containing the RecompLauncher manifest. The in-app
+  updater uses the separate checksummed payload ([#18](https://github.com/BrutusBossNL/DekuForge/issues/18)).
+
+### Preview-to-Stable (tested)
+
+- Stable 0.4.7 takes only the packaging fix. The adventure recap and sharing
+  are in Preview after local save and launcher tests in all five supported
+  languages. Radeon reports [#5](https://github.com/BrutusBossNL/DekuForge/issues/5),
+  [#7](https://github.com/BrutusBossNL/DekuForge/issues/7),
+  [#15](https://github.com/BrutusBossNL/DekuForge/issues/15),
+  [#16](https://github.com/BrutusBossNL/DekuForge/issues/16), and
+  [#17](https://github.com/BrutusBossNL/DekuForge/issues/17) remain open.
+
+### Thank you
+
+- Thanks to [ornellasdev](https://github.com/ornellasdev) for #18 and to the
+  RecompLauncher contributors for the SDK.
 - Thanks to the OOT SW2SE and Boomerang Tracker contributors for documenting
   the save format and progress fields.
 
@@ -65,6 +91,32 @@ also check the tested Preview commit and record exactly what carried over.
 ### Thank you
 
 - [BrutusBossNL] reported the L3 and aura behavior.
+
+## v0.4.7 Stable
+
+[Changes since v0.4.6](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.6...v0.4.7)
+
+### New
+
+- The README badge opens DekuForge's RecompLauncher listing.
+
+### Patches (fixes)
+
+- Publish a single Windows ZIP with `recomplauncher.json` next to
+  `DekuForge.exe`. DekuForge's own updater downloads its checksummed
+  `.dfupdate` asset by descriptor ([#18](https://github.com/BrutusBossNL/DekuForge/issues/18)).
+
+### Preview-to-Stable (tested)
+
+- Packaging-only backport to the 0.4.6 Stable source. The Windows package
+  check verifies the manifest in the portable archive, updater inventory and
+  clean installation. Engine and buildkit versions stay the same.
+
+### Thank you
+
+- Thanks to [ornellasdev](https://github.com/ornellasdev) for
+  [#18](https://github.com/BrutusBossNL/DekuForge/issues/18) and to the
+  RecompLauncher contributors.
 
 ## v0.4.6 Stable and v0.4.6-preview.1
 

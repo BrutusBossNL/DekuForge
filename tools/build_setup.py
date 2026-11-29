@@ -54,6 +54,10 @@ def main():
     subprocess.run([str(args.toolchain/"clang.exe"),*compile_flags,str(ROOT/"installer/uninstall.c"),*map(str,NATIVE_SOURCES),
         str(out/"uninstall.o"),"-lbcrypt","-o",str(ROOT/"DekuForge-Uninstall.exe")],env=env,check=True)
     archive=package()
+    # RecompLauncher selects a platform archive from release assets. The
+    # DekuForge updater uses the descriptor and ZIP bytes, independent of the name.
+    update_asset=archive.with_suffix(".dfupdate")
+    shutil.copyfile(archive, update_asset)
     digest=hashlib.sha256(archive.read_bytes()).hexdigest()
     (out/"setup_payload.h").write_text(digest_header("DEKU_SETUP_PAYLOAD_SHA256",digest),encoding="ascii")
     resource=write_resources(out,"setup",description="DekuForge setup",filename="DekuForge-Setup.exe",
@@ -66,7 +70,7 @@ def main():
     with zipfile.ZipFile(archive) as content:
         manifest=json.loads(content.read("launcher-package.json"))
     release={"schema":1,"tag":args.tag,"components":manifest["components"],"contains_game_files":False,
-        "package":{"name":archive.name,"size":archive.stat().st_size,"sha256":digest},
+        "package":{"name":update_asset.name,"size":update_asset.stat().st_size,"sha256":digest},
         "installer":{"name":executable.name,"size":executable.stat().st_size,"sha256":hashlib.sha256(executable.read_bytes()).hexdigest()}}
     (ROOT/"build/releases/DekuForge-independent-release.json").write_text(json.dumps(release,indent=2)+'\n',encoding="utf-8")
     package_recomplauncher(archive, version)
