@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -28,12 +29,25 @@ assert [insn.mnemonic for insn in arm64.disasm(bytes.fromhex("1f2003d5"), 0)] ==
 
 def main():
     from dekuforge import COMPONENTS
-    from dekuforge.update_package import validate_launcher_health
+    from dekuforge.update_package import sha, validate_launcher_health, validate_package
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--with-tools", action="store_true")
     args = parser.parse_args()
     setup = ROOT/"build/releases/DekuForge-Setup.exe"
+    assets = setup.parent
+    version = COMPONENTS["launcher"]["version"]
+    descriptor = json.loads((assets/"DekuForge-independent-release.json").read_text(encoding="utf-8"))
+    package = descriptor["package"]
+    update = assets/package["name"]
+    assert update.suffix == ".dfupdate"
+    assert update.stat().st_size == package["size"] and sha(update) == package["sha256"]
+    assert validate_package(update)["components"] == COMPONENTS
+    with (zipfile.ZipFile(assets/f"DekuForge-{version}-windows-x64.zip") as portable,
+          zipfile.ZipFile(update) as updater):
+        manifest = (ROOT/"recomplauncher.json").read_bytes()
+        assert portable.read("recomplauncher.json") == manifest == (assets/"recomplauncher.json").read_bytes()
+        assert portable.read("DekuForge.exe") == updater.read("DekuForge.exe")
     target = ROOT/"build"/f"independent-setup-{uuid.uuid4().hex[:8]}"
     flags = [] if args.with_tools else ["/SKIPTOOLS"]
     started = time.time()

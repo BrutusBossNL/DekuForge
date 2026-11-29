@@ -31,6 +31,32 @@ also check the tested Preview commit and record exactly what carried over.
 
 - No additional PR or issue credits in this interval.
 
+## v0.4.7 Stable
+
+[Changes since v0.4.6](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.6...v0.4.7)
+
+### New
+
+- The README badge opens DekuForge's RecompLauncher listing.
+
+### Patches (fixes)
+
+- Publish a single Windows ZIP with `recomplauncher.json` next to
+  `DekuForge.exe`. DekuForge's own updater downloads its checksummed
+  `.dfupdate` asset by descriptor ([#18](https://github.com/BrutusBossNL/DekuForge/issues/18)).
+
+### Preview-to-Stable (tested)
+
+- Packaging-only backport to the 0.4.6 Stable source. The Windows package
+  check verifies the manifest in the portable archive, updater inventory and
+  clean installation. Engine and buildkit versions stay the same.
+
+### Thank you
+
+- Thanks to [ornellasdev](https://github.com/ornellasdev) for
+  [#18](https://github.com/BrutusBossNL/DekuForge/issues/18) and to the
+  RecompLauncher contributors.
+
 ## v0.4.6 Stable and v0.4.6-preview.1
 
 Both tags use the same source.

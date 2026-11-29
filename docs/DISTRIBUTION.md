@@ -43,6 +43,10 @@ For RecompLauncher, every tagged release includes a Windows x64 portable ZIP
 with `recomplauncher.json` next to `DekuForge.exe` and the same manifest as a
 standalone asset for the catalog checker. Publish the portable ZIP, the
 standalone manifest and the regular DekuForge setup/update assets together.
+Publish only one Windows ZIP. The in-app updater payload uses the
+`.dfupdate` suffix and contains the same checksummed ZIP data. Existing
+DekuForge launchers find it by the asset name in the release descriptor.
+Experimental Actions artifacts retain the inner launcher ZIP.
 The portable ZIP runs a windowless setup from the player's NUP and uses the
 same executable to start the generated game. RecompLauncher manages updates
 for that installation. Saves and the editable settings file live in
