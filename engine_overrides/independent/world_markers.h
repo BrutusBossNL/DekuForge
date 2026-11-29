@@ -130,7 +130,7 @@ void df_guest_world_style(Ctx *c) {
     if (!df_world_context(c, c->x[19]) || !(df_world_options() & df_world_collectible(kind))) return;
     const uint64_t stack = c->x[31];
     const uint64_t id = df_pointer(c, stack);
-    const int checked = kind == 6 ? (df_projectile_call(c, 0x80226290ULL, &stack, 1) & 1) :
+    const int checked = kind == 6 ? (df_call_guest(c, 0x80226290ULL, &stack, 1) & 1) :
                         df_world_skull_collected(c, id);
     const float frame = kind == 6 ? (checked ? 0.f : 2.f) : df_world_nocturnal(id) ?
                         (checked ? 5.f : 4.f) : (checked ? 1.f : 3.f);
@@ -183,7 +183,7 @@ void df_guest_world_facility_position(Ctx *c) {
     const uint64_t parent = df_pointer(c, map + 0x58);
     if (element && parent) {
         const uint64_t params[] = {element, parent};
-        df_projectile_call(c, 0x802295e0ULL, params, 2);
+        df_call_guest(c, 0x802295e0ULL, params, 2);
     }
 }
 

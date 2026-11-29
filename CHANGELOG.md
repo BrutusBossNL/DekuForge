@@ -27,6 +27,8 @@ also check the tested Preview commit and record exactly what carried over.
   actor. The refill reads the current capacity and only applies while Link is alive.
 - Request the fishing game's normal landing transition after a successful hook
   when Instant fish catch is enabled.
+- Fix a Windows game link failure caused by stale guest-call references in the
+  world markers. The native cheat test now compiles those callbacks too.
 
 ### Preview-to-Stable (tested)
 

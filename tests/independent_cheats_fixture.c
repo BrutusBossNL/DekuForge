@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdalign.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -58,6 +59,8 @@ static void recomp_store64(Ctx *c, uint64_t a, uint64_t v) { (void)c; wr64(a, v)
 static int catch_choice;
 #define DF_FISHING_HOST
 #include "engine_overrides/independent/fishing.h"
+#define DF_WORLD_HOST
+#include "engine_overrides/independent/world_markers.h"
 int rx_option(int id, int otherwise) {
     if (id == DF_OPT_RESOURCE_MASK) return resource_mask;
     if (id == DF_OPT_EXPLOSIVE_SHOTS) return projectile_modes;

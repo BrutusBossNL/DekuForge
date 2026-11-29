@@ -34,6 +34,6 @@ class IndependentCheatTests(unittest.TestCase):
             self.skipTest('A C compiler is required for the independent native fixture')
         with tempfile.TemporaryDirectory() as temporary:
             exe = Path(temporary) / ('fixture.exe' if os.name == 'nt' else 'fixture')
-            subprocess.run([compiler, '-std=c11', '-I', str(ROOT),
+            subprocess.run([compiler, '-std=c11', '-Werror=implicit-function-declaration', '-I', str(ROOT),
                             str(ROOT / 'tests/independent_cheats_fixture.c'), '-o', str(exe)], check=True)
             subprocess.run([str(exe)], check=True)
