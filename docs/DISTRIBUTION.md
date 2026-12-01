@@ -9,9 +9,10 @@ Experimental selects Windows artifacts of successful pushes to `main`,
 using the GitHub Actions digest and the embedded commit identity. Expired
 artifacts drop out of the list. GitHub CLI sign-in or a token with Actions read
 permission is required. Keep Preview at the same source as Stable or ahead of
-it. For paired releases, tag both from the same commit, verify both packages
-and publish Preview first. Each package embeds its own version and the
-same commit identity as the corresponding Experimental artifact. Ready pull
+it. For paired releases with the same engine, tag both from the same commit.
+A launcher-only backport can keep the existing engine baseline for each
+channel. Verify both packages and publish Preview first. Each package embeds
+its own version and the exact source commit used to build it. Ready pull
 requests, pushes to `main` and version tags use the same source checks and
 clean Windows setup test. A pull request never publishes an update artifact.
 Pushes publish the appropriate artifact only after their checks pass.
