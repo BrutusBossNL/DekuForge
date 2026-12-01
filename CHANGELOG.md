@@ -31,6 +31,110 @@ also check the tested Preview commit and record exactly what carried over.
 
 - No additional PR or issue credits in this interval.
 
+## v0.4.9-preview.1
+
+[Changes since v0.4.8-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.8-preview.1...v0.4.9-preview.1)
+
+### New
+
+- The localized adventure recap and share action remain available in Preview and are now promoted to Stable.
+
+### Patches (fixes)
+
+- Launcher reports retain selected recent video, slow-frame and Vulkan memory or device-fault messages from the middle of long game logs.
+
+### Preview-to-Stable (tested)
+
+- The same launcher behavior ships in Stable v0.4.8. Source checks and clean Windows setup verify launcher health, the checksummed updater and the RecompLauncher package.
+- Preview keeps engine `0.1.0-independent.16` and buildkit `0.3.0-independent.19`. The open Radeon gameplay reports still require confirmation.
+
+### Thank you
+
+- Thanks to [monkeydslick](https://github.com/monkeydslick) for the diagnostic reports.
+
+## v0.4.8 Stable
+
+[Changes since v0.4.7](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.7...v0.4.8)
+
+### New
+
+- **Adventure recap.** Play opens an overview of the newest compatible save with story, side-quest and collectible progress in the launcher language. Continue starts the game.
+- **Share progress.** Copy a localized completion message and a link to DekuForge on RecompLauncher.
+
+### Patches (fixes)
+
+- Launcher reports retain selected recent video, slow-frame and Vulkan memory or device-fault messages from the middle of long game logs.
+
+### Preview-to-Stable (tested)
+
+- Promotes the recap and sharing from v0.4.8-preview.1 and the tested launcher report improvement. Source checks and clean Windows setup verify launcher health, the checksummed updater and the RecompLauncher package.
+- Stable keeps engine `0.1.0-independent.15` and buildkit `0.3.0-independent.19`. The open Radeon gameplay reports still require confirmation.
+
+### Thank you
+
+- Thanks to the OOT SW2SE and Boomerang Tracker contributors for documenting the save format, and to [monkeydslick](https://github.com/monkeydslick) for the diagnostic reports.
+
+## v0.4.8-preview.1
+
+[Changes since v0.4.7-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.7-preview.1...v0.4.8-preview.1)
+
+### New
+
+- Open a localized adventure recap before launching the active Windows build.
+  It reads the newest compatible save and shows story, side-quest and
+  collectible progress. Continue uses the existing game launch path.
+- Copy a localized completion message and the RecompLauncher link for sharing.
+- The README badge opens DekuForge's RecompLauncher listing.
+
+### Patches (fixes)
+
+- Use a single Windows ZIP containing the RecompLauncher manifest. The in-app
+  updater uses the separate checksummed payload ([#18](https://github.com/BrutusBossNL/DekuForge/issues/18)).
+
+### Preview-to-Stable (tested)
+
+- Stable 0.4.7 takes only the packaging fix. The adventure recap and sharing
+  are in Preview after local save and launcher tests in all five supported
+  languages. Radeon reports [#5](https://github.com/BrutusBossNL/DekuForge/issues/5),
+  [#7](https://github.com/BrutusBossNL/DekuForge/issues/7),
+  [#15](https://github.com/BrutusBossNL/DekuForge/issues/15),
+  [#16](https://github.com/BrutusBossNL/DekuForge/issues/16), and
+  [#17](https://github.com/BrutusBossNL/DekuForge/issues/17) remain open.
+
+### Thank you
+
+- Thanks to [ornellasdev](https://github.com/ornellasdev) for #18 and to the
+  RecompLauncher contributors for the SDK.
+- Thanks to the OOT SW2SE and Boomerang Tracker contributors for documenting
+  the save format and progress fields.
+
+## v0.4.7-preview.1
+
+[Changes since v0.4.6-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.6-preview.1...v0.4.7-preview.1)
+
+### New
+
+- Document that Stable only takes tested and confirmed fixes when the related
+  issues and pull requests are closed. Unconfirmed fixes stay in Preview or
+  Experimental. Changes without a release request ship through Experimental.
+- Refresh build and release documentation for the public repository and the
+  current independent Windows engine.
+
+### Patches (fixes)
+
+- L3 starts Link's sprint directly in both hold and toggle modes. It no
+  longer sends a roll or dodge press. The regular button is unchanged.
+- Shrink the black aura on bomb arrows and explosive Deku seeds and clear it
+  when Link releases the projectile. Explosive impacts still use one bomb.
+
+### Preview-to-Stable (tested)
+
+- Preview only. Both fixes need gameplay confirmation before promotion.
+
+### Thank you
+
+- [BrutusBossNL] reported the L3 and aura behavior.
+
 ## v0.4.7 Stable
 
 [Changes since v0.4.6](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.6...v0.4.7)

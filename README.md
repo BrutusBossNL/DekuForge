@@ -81,6 +81,14 @@ sprint** offers **Hold L3** or **Click to toggle**. A second click or stopping
 movement ends a toggled sprint. Sprint speed includes the original 2×, 3.5×
 and 5× settings.
 
+### Adventure recap
+
+**Play** opens a read-only recap of the latest supported save from the active
+build. It follows the launcher language and shows story milestones, side quests,
+and the DekuForge completion checklist. Choose **Continue to game** to start the
+game. Upcoming story names are hidden by default. See
+[save handling and checklist scope](docs/saves.md#adventure-recap).
+
 ### Cheat Manager
 
 The Cheat Manager is grouped into **Link**, **Equipment**, **World**,
@@ -164,6 +172,9 @@ need a retest on the Radeon RX 9070 XT configuration.
 [Lon Lon Ranch reload crash (#7)](https://github.com/BrutusBossNL/DekuForge/issues/7).
 
 Report new issues through the launcher, including from its crash prompt.
+Long game-log excerpts retain selected recent video, frame timing, and Vulkan
+memory or device-fault messages when those events fell between startup and the
+end of the log.
 After a direct GitHub submission, the launcher shows a read-only copy of the
 report and a link to the issue.
 
