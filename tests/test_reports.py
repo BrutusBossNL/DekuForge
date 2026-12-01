@@ -61,6 +61,27 @@ class ReportTests(unittest.TestCase):
         draft["details"]="a"*100000
         self.assertIn("Test GPU",parse_qs(urlsplit(reports.browser_url(draft,self.context())).query)["body"][0])
 
+    def test_long_game_log_retains_recent_diagnostic_lines_from_the_middle(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "hookshot_log.txt"
+            filler = "ordinary runtime output\n" * 1000
+            log.write_text(
+                "Startup settings\n" + filler
+                + r"[hos host] video: AV1 decoder failed in C:\Users\Tester\private.log" + "\n"
+                + "[hos Presentation Thread] vi: present intervals: 30-40 1, over 40 5\n"
+                + "[hos Presentation Thread] vi: present intervals: 30-40 0, over 40 0\n"
+                + "[hos Presentation Thread] vk: commit limit near: 2104 MB of commit left\n"
+                + "[hos host] vk: device lost: reading the fault info\n"
+                + filler + "Window closed\n", encoding="utf-8"
+            )
+            text = reports.read_log(log, maximum=4000)
+            for value in ("Startup settings", "Selected game events", "AV1 decoder failed in [LOCAL PATH]",
+                          "over 40 5", "2104 MB of commit left", "device lost", "Window closed"):
+                self.assertIn(value, text)
+            self.assertNotIn("Tester", text)
+            self.assertNotIn("over 40 0", text)
+            self.assertLessEqual(len(text), 4000)
+
     def test_direct_submission_posts_reviewed_text_without_any_file_upload(self):
         draft={"title":"Crash","details":"Reproduction","expected":"No crash","include_logs":True}
         response=Mock();response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)

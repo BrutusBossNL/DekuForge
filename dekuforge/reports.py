@@ -1,6 +1,7 @@
 """User-reviewed issue reports: bounded text logs and hardware, never game files."""
 from datetime import datetime, timezone
 import ctypes
+from collections import defaultdict, deque
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,13 @@ from .update_service import AssetRedirect, github_token
 
 REPOSITORY="BrutusBossNL/DekuForge"
 MAX_LOG=16000
+_MIDDLE_SCAN = 2 * 1024 * 1024
+_GAME_SIGNALS = re.compile(
+    rb"^\[hos [^\]\r\n]+\] (?:(?P<video>video: )|"
+    rb"(?P<fault>vk: (?:device (?:lost|fault):|.*(?:host memory import failed|not imported \(VkResult)))|"
+    rb"(?P<memory>vk: (?:commit limit near:|over the driver's video-memory allowance))|"
+    rb"(?P<pacing>vi: present intervals: .* over 40 [1-9][0-9]*\s*$))"
+)
 
 
 def sanitize(text):
@@ -75,18 +83,61 @@ def hardware():
     return data
 
 
+def _game_signals(stream, start, end, budget):
+    offset = max(start, end - _MIDDLE_SCAN)
+    if offset >= end:
+        return b""
+    stream.seek(offset)
+    data = stream.read(end - offset)
+    if b"\0" in data:
+        raise ValueError("Binary data refused in diagnostic log")
+    # Both ends can begin or end inside a record.
+    recent = defaultdict(lambda: deque(maxlen=3))
+    for index, line in enumerate(data.split(b"\n")[1:-1]):
+        if len(line) > 400:
+            continue
+        match = _GAME_SIGNALS.match(line)
+        if match:
+            recent[match.lastgroup].append((index, line.rstrip(b"\r")))
+    if not recent:
+        return b""
+    header = b"[Selected game events earlier in the session]\n"
+    budget -= len(header)
+    selected = []
+    for depth in range(1, 4):
+        for records in recent.values():
+            if len(records) >= depth:
+                index, line = records[-depth]
+                if len(line) + 1 <= budget:
+                    selected.append((index, line))
+                    budget -= len(line) + 1
+    return header + b"".join(line + b"\n" for _, line in sorted(selected)) if selected else b""
+
+
 def read_log(path, maximum=MAX_LOG):
     with path.open("rb") as stream:
-        head=stream.read(min(4000,maximum))
-        if b"\0" in head or head.startswith((b"MZ",b"NSO0",b"NUP\1",b"PFS0",b"\x7fELF")):
+        head = stream.read(min(4000, maximum))
+        if b"\0" in head or head.startswith((b"MZ", b"NSO0", b"NUP\1", b"PFS0", b"\x7fELF")):
             raise ValueError("Binary data refused in diagnostic log")
-        size=stream.seek(0,2)
-        if size>len(head):
-            stream.seek(max(len(head),size-(maximum-len(head))))
-            tail=stream.read(maximum-len(head))
-            data=head+(b"\n[... bounded log excerpt ...]\n" if size>maximum else b"\n")+tail
-        else:data=head
-    return sanitize(data.decode("utf-8",errors="replace"))
+        size = stream.seek(0, 2)
+        if size <= maximum:
+            stream.seek(0)
+            data = stream.read(maximum)
+        else:
+            marker = b"\n[... bounded log excerpt ...]\n"
+            head = head[:min(len(head), maximum // 4)]
+            available = maximum - len(head) - len(marker)
+            if available <= 0:
+                return sanitize(head.decode("utf-8", errors="replace"))
+            signals = b""
+            if path.name in {"hookshot_log.txt", "hookshot_log.1.txt"}:
+                signals = _game_signals(stream, len(head), size - available, min(2600, available // 3))
+            tail_size = available - len(signals)
+            stream.seek(size - tail_size)
+            data = head + marker + signals + stream.read(tail_size)
+        if b"\0" in data:
+            raise ValueError("Binary data refused in diagnostic log")
+    return sanitize(data.decode("utf-8", errors="replace"))
 
 
 def collect(root, executable="", incident=None):

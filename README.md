@@ -84,7 +84,7 @@ and 5× settings.
 Starting with Preview 0.4.7-preview.1, L3 starts a sprint without rolling or
 dodging first. The game's regular dodge button keeps its usual behavior.
 
-### Adventure recap (Preview)
+### Adventure recap
 
 **Play** opens a read-only recap of the latest supported save from the active
 build. It follows the launcher language and shows story milestones, side quests,
@@ -183,6 +183,9 @@ Forest Temple stutter, and a Vulkan device loss while entering Hyrule Field.
 [Hyrule Field device loss (#17)](https://github.com/BrutusBossNL/DekuForge/issues/17).
 
 Report new issues through the launcher, including from its crash prompt.
+Long game-log excerpts retain selected recent video, frame timing, and Vulkan
+memory or device-fault messages when those events fell between startup and the
+end of the log.
 After a direct GitHub submission, the launcher shows a read-only copy of the
 report and a link to the issue.
 
