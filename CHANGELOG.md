@@ -34,6 +34,8 @@ also check the tested Preview commit and record exactly what carried over.
   ([#15](https://github.com/BrutusBossNL/DekuForge/issues/15),
   [#16](https://github.com/BrutusBossNL/DekuForge/issues/16),
   [#17](https://github.com/BrutusBossNL/DekuForge/issues/17)).
+- Record the Forest Temple frame-generation comparison and its validation
+  limits in the independent engine evidence.
 
 ### Preview-to-Stable (tested)
 

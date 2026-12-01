@@ -437,6 +437,18 @@ creation. They exercised the following routes.
 
 The local tests leave the RX 9070 XT and RX 9070 GRE reports open.
 
+## 2026-12-01 — Forest Temple frame generation comparison
+
+On Windows with Vulkan, an RTX 2080 and NVIDIA driver 617.42, two fresh
+profiles from the same local save reached the Wolfos encounter and the first
+door on engine 0.1.0-independent.16. FSR 3.1 ran at 1920×1080 with a 2560×1440
+game output and a 1280×720 window swapchain. The game frame counter advanced
+at 38.8 and 40.6 FPS across two 18-second samples with frame generation off,
+and at 39.2 and 41.1 FPS with Auto frame generation active. Both runs showed
+slow frames and exited normally. The test covers the encounter and first
+door area. The tunnel and the original RX 9070 GRE slowdown remain open.
+[Issue #16](https://github.com/BrutusBossNL/DekuForge/issues/16)
+
 ## 2026-11-29 — Automatic heart refill
 
 Engine 0.1.0-independent.16 left adult Link at 40 of 48 health units with
