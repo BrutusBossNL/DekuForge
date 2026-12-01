@@ -29,6 +29,11 @@ also check the tested Preview commit and record exactly what carried over.
   when Instant fish catch is enabled.
 - Fix a Windows game link failure caused by stale guest-call references in the
   world markers. The native cheat test now compiles those callbacks too.
+- Preserve recent video, slow frame, and Vulkan memory or device-fault messages
+  from long game logs in the launcher report excerpt
+  ([#15](https://github.com/BrutusBossNL/DekuForge/issues/15),
+  [#16](https://github.com/BrutusBossNL/DekuForge/issues/16),
+  [#17](https://github.com/BrutusBossNL/DekuForge/issues/17)).
 
 ### Preview-to-Stable (tested)
 

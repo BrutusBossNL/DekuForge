@@ -186,6 +186,9 @@ Forest Temple stutter, and a Vulkan device loss while entering Hyrule Field.
 [Hyrule Field device loss (#17)](https://github.com/BrutusBossNL/DekuForge/issues/17).
 
 Report new issues through the launcher, including from its crash prompt.
+Long game-log excerpts retain selected recent video, frame timing, and Vulkan
+memory or device-fault messages when those events fell between startup and the
+end of the log.
 After a direct GitHub submission, the launcher shows a read-only copy of the
 report and a link to the issue.
 
