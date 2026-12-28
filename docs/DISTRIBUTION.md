@@ -54,7 +54,8 @@ Play checks both the setup receipt and the engine recorded beside the game.
 Run **Set Up** if either is missing or out of date. RecompLauncher manages updates
 for that installation. Saves and the editable settings file live in
 `recompdata/`. Generated game files, tools and build caches remain local to
-the installed folder. Use the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
+the installed folder. A partial Game Settings INI overlays the local hardware
+profile. A full profile with a preset or options version replaces it. Use the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
 when changing the manifest.
 
 Keep [CHANGELOG.md](https://github.com/BrutusBossNL/DekuForge/blob/main/CHANGELOG.md)

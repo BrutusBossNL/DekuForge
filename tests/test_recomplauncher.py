@@ -42,6 +42,21 @@ class RecompLauncherTests(unittest.TestCase):
                 info.write_text(json.dumps({"engine_version": managed.build_identity()["engine"]}))
                 self.assertEqual(managed.prepared_game("a" * 64), game)
 
+    def test_partial_settings_keep_hardware_tuning_and_explicit_profiles_win(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "ROOT", Path(folder).resolve()):
+            game = managed.ROOT / "build/game.ini"
+            game.parent.mkdir()
+            shared = managed.ROOT / "settings.ini"
+            shared.write_bytes(b"\xef\xbb\xbfvsync=1\n")
+            managed.apply_settings(shared, game)
+            self.assertEqual(game.read_bytes().splitlines(), [b"quality_preset=6", b"memory_budget=1", b"vsync=1"])
+            game.write_bytes(b"auto_for=abcdef\nresolution=4\nvsync=0\nkey_a=69,0\n")
+            managed.apply_settings(shared, game)
+            self.assertEqual(game.read_bytes().splitlines(), [b"auto_for=abcdef", b"resolution=4", b"key_a=69,0", b"vsync=1"])
+            shared.write_bytes(b"quality_preset=0\nresolution=2\n")
+            managed.apply_settings(shared, game)
+            self.assertEqual(game.read_bytes(), shared.read_bytes())
+
     def test_manifest_uses_the_same_executable_and_supported_nup(self):
         config = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
         self.assertEqual(config["prepare"]["program"], ["DekuForge.exe"])

@@ -23,6 +23,8 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### Patches (fixes)
 
+- Keep first-run hardware selection and previously tuned options when RecompLauncher supplies just a few settings. The RTX 4060 player reported smoother later runs. The first-run cause on their system is unconfirmed.
+
 - Declare Straight to Game for RecompLauncher and check the local engine before direct play. [#19](https://github.com/BrutusBossNL/DekuForge/issues/19)
 
 - Restore automatic heart refill by reading Link's live health from his combat

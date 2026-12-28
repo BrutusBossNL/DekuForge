@@ -96,6 +96,29 @@ def prepare(filename, receipt):
     return 0
 
 
+def apply_settings(shared, game):
+    """Overlay a partial launcher INI on the hardware profile created during warmup."""
+    if not shared.is_file():
+        return
+    if shared.stat().st_size > 1024 * 1024 or (game.exists() and game.stat().st_size > 1024 * 1024):
+        raise ValueError("Unexpectedly large game settings file.")
+    incoming = shared.read_bytes().removeprefix(b"\xef\xbb\xbf")
+    keys = {line.partition(b"=")[0] for line in incoming.splitlines() if b"=" in line}
+    # A complete profile restored from backup is authoritative, including keys
+    # the player deliberately removed. A new launcher file can have one row.
+    if not keys.intersection({b"options_version", b"quality_preset"}):
+        existing = game.read_bytes() if game.is_file() else b""
+        kept = [line for line in existing.splitlines() if line.partition(b"=")[0] not in keys]
+        if not existing and keys <= {b"fullscreen", b"vsync", b"frame_rate_cap"}:
+            # Opening any INI disables first-start detection. Re-enable Auto
+            # and let it choose a tier (a zero budget means a manual override).
+            kept.extend([b"quality_preset=6", b"memory_budget=1"])
+        incoming = b"\n".join([*kept, incoming])
+    temporary = owned(game.with_suffix(".incoming"), ROOT / "build")
+    temporary.write_bytes(incoming)
+    temporary.replace(game)
+
+
 def play(data, receipt):
     recorded = read_record(receipt)
     if any(recorded.get(name) != version for name, version in build_identity().items()):
@@ -111,8 +134,7 @@ def play(data, receipt):
     options["args"][-1] = str(user)
     shared_settings = owned(data / "hookshot_options.ini", ROOT)
     game_settings = owned(game.parent / shared_settings.name, ROOT / "build")
-    if shared_settings.is_file():
-        shutil.copyfile(shared_settings, game_settings)
+    apply_settings(shared_settings, game_settings)
     code = subprocess.run(options["args"], cwd=game.parent, env=options["env"]).returncode
     if game_settings.is_file():
         temporary = owned(shared_settings.with_suffix(".tmp"), ROOT)
