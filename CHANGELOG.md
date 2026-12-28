@@ -31,6 +31,27 @@ also check the tested Preview commit and record exactly what carried over.
 
 - No additional PR or issue credits in this interval.
 
+## v0.4.9 Stable
+
+[Changes since v0.4.8](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.8...v0.4.9)
+
+### New
+
+- L3 starts a sprint directly. The regular dodge button keeps its usual behavior.
+
+### Patches (fixes)
+
+- The smaller black aura on explosive arrows and Deku seeds clears on release. The projectile still explodes on impact.
+
+### Preview-to-Stable (tested)
+
+- Promotes [v0.4.9-preview.1](https://github.com/BrutusBossNL/DekuForge/releases/tag/v0.4.9-preview.1) with identical launcher and runtime code. The native regression fixture covers sprint input and projectile release. Engine `0.1.0-independent.16` replaces `.15` on Stable. Rebuild locally to apply it. Buildkit stays at `0.3.0-independent.19`.
+- Use **DekuForge-Setup.exe** on Windows or **Set Up** in RecompLauncher with your own supported 1.1.1 NUP. No game files are included. The new cheat and performance changes are for Preview testing.
+
+### Thank you
+
+- Thanks to the players who reported the L3 roll and lingering aura and everyone who tested Preview.
+
 ## v0.4.9-preview.1
 
 [Changes since v0.4.8-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.8-preview.1...v0.4.9-preview.1)
