@@ -471,3 +471,21 @@ bites. The maximum-size option uses the native fish-parameter getter.
 The native fixture covers the transition, a disabled option, an unhooked
 lure, a pending escape, the species choices and the maximum-size result.
 The complete fishing encounter still needs a gameplay pass.
+
+## 2026-12-28 — RecompLauncher reports on v0.4.8
+
+Both submitted logs identify engine 0.1.0-independent.15. The RTX 3050
+Laptop report does not name a cheat. The separate heart refill reproduction
+above covers one specific failure. Preview exposes the master switch and
+two individual settings with the same keys the game reads.
+
+The RX 6500 XT excerpt records 71 presentation intervals over 40 ms in one
+window and a later VRAM compaction that moved 370 textures and returned
+224 MiB. A later five-second sample reached 48.7 FPS. The excerpt cannot
+attribute the reported dips below 20 FPS to a specific cause. Low VRAM
+mode is an optional mitigation. It still needs a test on this card.
+
+The RTX 4060 player reported that subsequent sessions reached about 45 FPS
+and supplied no log. A synthetic first-run test confirms that a partial INI
+now preserves hardware tuning, key bindings and unrelated cheat choices.
+This does not establish why the first session was slower on that system.

@@ -56,7 +56,9 @@ for that installation. Saves and the editable settings file live in
 `recompdata/`. Generated game files, tools and build caches remain local to
 the installed folder. A partial Game Settings INI overlays the local hardware
 profile. A full profile with a preset or options version replaces it. Use the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
-when changing the manifest. Managed game logs identify Low VRAM mode.
+when changing the manifest. RecompLauncher normally uses the latest full
+release. A GitHub prerelease needs a separate beta listing in RecompLauncher
+before players there can opt in to its features. Managed game logs identify Low VRAM mode.
 Bounded reports retain the slowest presentation sample found in the scanned
 portion of the omitted middle when space permits. This is a sample, not the
 minimum FPS of the entire session.

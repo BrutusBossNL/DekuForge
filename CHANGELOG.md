@@ -15,42 +15,68 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### New
 
-- Maintain a project changelog with release comparisons, validation and named
-  credits. The contribution guide and PR template explain how to keep it current.
-- Thank contributors in the project README and welcome help of all kinds.
-- Add a fishing catch choice for native results, bass, Hyrule Loach or the
-  hooked fish's maximum configured size.
+- None recorded.
 
 ### Patches (fixes)
 
-- Keep the lowest sampled presentation rate in the bounded log scan even after a recovery, and record Low VRAM mode in managed logs.
-
-- Add optional Low VRAM mode for RecompLauncher after the RX 6500 XT report. It reduces render and memory costs at the expense of image detail. A retest on that GPU is pending.
-
-- Wait for the asynchronous Play result in the Windows launcher test so a busy build cannot race the assertion.
-
-- Expose the master switch, automatic heart refill and unlimited jumps in RecompLauncher Game Settings. The Spanish report did not identify a specific cheat.
-
-- Keep first-run hardware selection and previously tuned options when RecompLauncher supplies just a few settings. The RTX 4060 player reported smoother later runs. The first-run cause on their system is unconfirmed.
-
-- Declare Straight to Game for RecompLauncher and check the local engine before direct play. [#19](https://github.com/BrutusBossNL/DekuForge/issues/19)
-
-- Restore automatic heart refill by reading Link's live health from his combat
-  actor. The refill reads the current capacity and only applies while Link is alive.
-- Request the fishing game's normal landing transition after a successful hook
-  when Instant fish catch is enabled.
-- Fix a Windows game link failure caused by stale guest-call references in the
-  world markers. The native cheat test now compiles those callbacks too.
-- Record the Forest Temple frame-generation comparison and its validation
-  limits in the independent engine evidence.
+- None recorded.
 
 ### Preview-to-Stable (tested)
 
-- No Stable promotion in this interval.
+- No new promotion.
 
 ### Thank you
 
-- Thanks to [hammesmateus-sys](https://github.com/hammesmateus-sys) for [#19](https://github.com/BrutusBossNL/DekuForge/issues/19).
+- No additional PR or issue credits in this interval.
+
+## v0.4.10-preview.1
+
+[Changes since v0.4.9-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.9-preview.1...v0.4.10-preview.1)
+
+### New
+
+- **RecompLauncher** now declares Straight to Game. After Set Up, Play starts the game directly. [#19](https://github.com/BrutusBossNL/DekuForge/issues/19)
+- **Game Settings → Cheat Manager** exposes Enable cheats, Auto-refill hearts and Unlimited jumps. Open F1 in game for the full menu.
+- **Game Settings → Video → Low VRAM mode** optionally requests 720p output, trims large textures, limits GPU buffer mirrors to 256 MiB and disables interpolation. Choose **Use game settings** to restore normal rendering on the next launch.
+- **Catch choice** offers the game's usual result, bass, Hyrule Loach or the maximum size for the hooked fish.
+
+### Patches (fixes)
+
+- Partial settings from RecompLauncher preserve existing hardware tuning and unrelated game options. Direct play checks the engine installed beside the game before launch.
+- Heart refill uses current health and capacity while Link is alive. Instant fish catch requests the normal landing transition. World markers now use the shared guest-call helper, fixing a Windows link failure.
+- Managed game logs identify Low VRAM mode. Bounded logs keep the lowest presentation rate found in the scanned middle when space allows.
+- The Windows launcher test waits for the asynchronous Play event.
+
+### Preview-to-Stable (tested)
+
+- Stable 0.4.9 promotes the previous Preview. This Preview uses engine `0.1.0-independent.17` and buildkit `0.3.0-independent.19`. Rebuild locally with your own supported 1.1.1 NUP. No game files are included.
+- The [test notes](https://github.com/BrutusBossNL/DekuForge/blob/main/docs/INDEPENDENT_EVIDENCE.md) cover heart refill, native fishing checks and the Forest Temple test for [#16](https://github.com/BrutusBossNL/DekuForge/issues/16). A full fishing encounter and confirmation on the reported GPUs remain open.
+- RecompLauncher normally installs Stable. Preview-only options need the Preview package and a compatible RecompLauncher beta listing. The Windows standalone launcher also offers the Preview channel.
+
+### Thank you
+
+- Thanks to [hammesmateus-sys](https://github.com/hammesmateus-sys) for [#19](https://github.com/BrutusBossNL/DekuForge/issues/19), [monkeydslick](https://github.com/monkeydslick) for [#16](https://github.com/BrutusBossNL/DekuForge/issues/16) and the three RecompLauncher players for the cheat and performance reports.
+
+## v0.4.9 Stable
+
+[Changes since v0.4.8](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.8...v0.4.9)
+
+### New
+
+- L3 starts a sprint directly. The regular dodge button keeps its usual behavior.
+
+### Patches (fixes)
+
+- The smaller black aura on explosive arrows and Deku seeds clears on release. The projectile still explodes on impact.
+
+### Preview-to-Stable (tested)
+
+- Promotes [v0.4.9-preview.1](https://github.com/BrutusBossNL/DekuForge/releases/tag/v0.4.9-preview.1) with identical launcher and runtime code. The native regression fixture covers sprint input and projectile release. Engine `0.1.0-independent.16` replaces `.15` on Stable. Rebuild locally to apply it. Buildkit stays at `0.3.0-independent.19`.
+- Use **DekuForge-Setup.exe** on Windows or **Set Up** in RecompLauncher with your own supported 1.1.1 NUP. No game files are included. The new cheat and performance changes are for Preview testing.
+
+### Thank you
+
+- Thanks to the players who reported the L3 roll and lingering aura and everyone who tested Preview.
 
 ## v0.4.9-preview.1
 
