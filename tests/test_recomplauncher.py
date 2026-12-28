@@ -29,8 +29,11 @@ class RecompLauncherTests(unittest.TestCase):
                 self.assertEqual(tools.call_count, 2)
 
     def test_straight_to_game_requires_the_prepared_engine(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "build_output", return_value=Path(folder)):
-            output = Path(folder)
+        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "ROOT", Path(folder).resolve()):
+            # Windows runners may use an 8.3 alias for TEMP. Exercise the same
+            # canonical build path and receipt validation as the real launcher.
+            output = managed.build_output("a" * 64)
+            output.mkdir(parents=True)
             game = output / "DekuForgeGame.exe"
             game.touch()
             (output / ".dekuforge-native").touch()
