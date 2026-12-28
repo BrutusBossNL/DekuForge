@@ -29,9 +29,9 @@ also check the tested Preview commit and record exactly what carried over.
 
 - No additional PR or issue credits in this interval.
 
-## v0.4.10-preview.2
+## v0.4.10-preview.3
 
-[Changes since v0.4.9-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.9-preview.1...v0.4.10-preview.2)
+[Changes since v0.4.9-preview.1](https://github.com/BrutusBossNL/DekuForge/compare/v0.4.9-preview.1...v0.4.10-preview.3)
 
 ### New
 
@@ -45,6 +45,7 @@ also check the tested Preview commit and record exactly what carried over.
 - Partial settings from RecompLauncher preserve existing hardware tuning and unrelated game options. Direct play checks the engine installed beside the game before launch.
 - Heart refill uses current health and capacity while Link is alive. Instant fish catch requests the normal landing transition. World markers now use the shared guest-call helper, fixing a Windows link failure.
 - Managed game logs identify Low VRAM mode. Bounded logs keep the lowest presentation rate found in the scanned middle when space allows.
+- Windows retries runtime activation for up to five seconds if the staged interpreter is briefly locked. Setup checks exercise direct Play with and without Low VRAM mode.
 - Windows tests wait for asynchronous Play and use the real build path when the runner supplies a short TEMP alias.
 
 ### Preview-to-Stable (tested)

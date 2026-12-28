@@ -168,6 +168,20 @@ static int write_utf8_line(const wchar_t *path, const wchar_t *text) {
     return ok;
 }
 
+// Windows can hold files briefly after the staged interpreter exits. Retry
+// only transient move errors and never replace another installed runtime.
+static int activate_runtime(const wchar_t *root, const wchar_t *python, const wchar_t *runtime) {
+    for (unsigned attempt = 0; ; ++attempt) {
+        if (!deku_owned_path(root, python) || !deku_owned_path(root, runtime)) return 0;
+        if (MoveFileExW(python, runtime, 0)) return 1;
+        DWORD error = GetLastError();
+        if (attempt >= 20 || (error != ERROR_ACCESS_DENIED && error != ERROR_SHARING_VIOLATION)
+                || GetFileAttributesW(runtime) != INVALID_FILE_ATTRIBUTES)
+            return deku_fail_code("Cannot activate the runtime", error);
+        Sleep(250);
+    }
+}
+
 static int install_runtime(const wchar_t *root, const wchar_t *local, const wchar_t *runtime) {
     wchar_t *cache = malloc(DEKU_PATH * sizeof *cache), *archive = malloc(DEKU_PATH * sizeof *archive),
             *wheel = malloc(DEKU_PATH * sizeof *wheel), *staging = malloc(DEKU_PATH * sizeof *staging),
@@ -215,8 +229,7 @@ static int install_runtime(const wchar_t *root, const wchar_t *local, const wcha
         if (ok && !CreateDirectoryW(path, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
             ok = deku_fail_code("Cannot create the runtime folder", GetLastError());
     }
-    if (ok) ok = deku_owned_path(root, runtime);
-    if (ok && !MoveFileExW(python, runtime, 0)) ok = deku_fail_code("Cannot activate the runtime", GetLastError());
+    if (ok) ok = activate_runtime(root, python, runtime);
     if (staged) {
         char saved[512];
         snprintf(saved, sizeof saved, "%s", deku_error());

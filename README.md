@@ -35,7 +35,7 @@ and releases use the independent build path.
 
 ### Lower video memory use
 
-In Preview 0.4.10-preview.2, try **Game Settings → Video → Low VRAM mode**
+In Preview 0.4.10-preview.3, try **Game Settings → Video → Low VRAM mode**
 in RecompLauncher if you experience frame drops on a 4 GB graphics card.
 It requests 720p output, reduces detail on large textures, limits GPU buffer
 mirrors to 256 MiB and turns off frame interpolation. Select **Use game
@@ -104,7 +104,7 @@ game. Upcoming story names are hidden by default. See
 ### Cheat Manager
 
 Press **F1** and open **Cheat Manager**. Turn on **Enable cheats** and
-select the individual cheats you want. In Preview 0.4.10-preview.2,
+select the individual cheats you want. In Preview 0.4.10-preview.3,
 RecompLauncher also exposes the master switch, **Auto-refill hearts** and
 **Unlimited jumps** under Game Settings. Cheats are off by default. Rebuild
 the game with engine `.17` for the heart refill fix.

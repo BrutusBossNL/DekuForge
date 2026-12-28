@@ -1,6 +1,7 @@
 """Run the native installer in an isolated folder without a game archive."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -69,6 +70,13 @@ def main():
     assert (target/"DekuForge.exe").is_file() and (target/"DekuForge-Uninstall.exe").is_file()
     assert not (target/"dekuforge/stable_engine.py").exists()
     assert not list(target.rglob("DekuForgeGame.exe"))
+    # Exercise the native entry point without a game. It must return Set Up
+    # to the calling launcher, even when the optional video argument is used.
+    env = dict(os.environ, RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(target/"recompdata"))
+    for extra in ([], ["--low-vram"]):
+        missing = subprocess.run([str(target/"DekuForge.exe"), "--recomp-play", *extra],
+                                 cwd=target, env=env, capture_output=True, timeout=60)
+        assert missing.returncode == 1 and b"Run Set Up again" in missing.stdout + missing.stderr, missing
     if args.with_tools:
         config = json.loads((target/"local/open-engine-builder.json").read_text(encoding="utf-8"))
         assert config["enable_launcher_build"] and Path(config["toolchain"]).is_relative_to(target)
