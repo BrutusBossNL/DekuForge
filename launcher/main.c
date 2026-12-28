@@ -120,7 +120,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR args, int show
     wchar_t *slash = wcsrchr(root, L'\\');
     if (!slash) return 1;
     *slash = 0;
-    if (!wcscmp(args, L"--recomp-play") || !wcscmp(args, L"--recomp-prepare") ||
+    if (!wcscmp(args, L"--recomp-play") || !wcsncmp(args, L"--recomp-play ", 14) ||
+        !wcscmp(args, L"--recomp-prepare") ||
         !wcsncmp(args, L"--recomp-prepare ", 17))
         return run_recomplauncher(root, args);
     wchar_t owned[32768];

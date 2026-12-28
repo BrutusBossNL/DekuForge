@@ -123,7 +123,7 @@ def apply_settings(shared, game):
     temporary.replace(game)
 
 
-def play(data, receipt):
+def play(data, receipt, *, low_vram=False):
     recorded = read_record(receipt)
     if any(recorded.get(name) != version for name, version in build_identity().items()):
         raise ValueError("This release needs a local build. Run Set Up again.")
@@ -133,6 +133,12 @@ def play(data, receipt):
     from .open_engine_mods import prepare_mods
     from .reports import read_log
     options = prepare_mods(game, launch_options(game))
+    if low_vram:
+        # Keep the overrides in the child process. The renderer saves the
+        # player's original output size even when HOS_OUTPUT_RES is active.
+        options["env"].update(HOS_HANDHELD="0", HOS_OUTPUT_RES="1280x720", RX_VK_FRAMEGEN="0",
+                              RX_VK_MIRROR_MB="256", RX_VK_TEX_MAX_DIM="1024",
+                              RX_VK_TEX_SKIP_MB="8", RX_VK_PACE="1")
     user = owned(data / "user", ROOT)
     user.mkdir(exist_ok=True)
     options["args"][-1] = str(user)
@@ -161,9 +167,12 @@ def main():
     action.add_argument("--recomp-prepare", action="store_true")
     action.add_argument("--recomp-play", action="store_true")
     parser.add_argument("--game", type=Path)
+    parser.add_argument("--low-vram", action="store_true")
     args = parser.parse_args()
     if os.name != "nt" or os.environ.get("RECOMPLAUNCHER") != "1":
         parser.error("Use these actions from RecompLauncher on Windows.")
+    if args.low_vram and not args.recomp_play:
+        parser.error("--low-vram is a Play option.")
     if args.recomp_prepare != (args.game is not None):
         parser.error("Set Up requires --game with your own .nup.")
     try:
@@ -180,7 +189,7 @@ def main():
                 msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
             except OSError:
                 raise ValueError("Close the running DekuForge game or setup and try again.") from None
-            return prepare(args.game, receipt) if args.recomp_prepare else play(data, receipt)
+            return prepare(args.game, receipt) if args.recomp_prepare else play(data, receipt, low_vram=args.low_vram)
     except subprocess.CalledProcessError as error:
         print(f"DekuForge could not prepare the build tools (exit {error.returncode}). See the lines above.", file=sys.stderr)
     except (OSError, ValueError, RuntimeError) as error:

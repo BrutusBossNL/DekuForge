@@ -164,6 +164,25 @@
       }
     },
     {
+      "id": "low_vram",
+      "label": "Low VRAM mode",
+      "group": "Video",
+      "help": "Use 720p output, reduce large texture detail and disable frame interpolation for this session. Try this on 4 GB cards.",
+      "in": "args",
+      "choices": [
+        {
+          "label": "Use game settings",
+          "args": []
+        },
+        {
+          "label": "Low VRAM (720p)",
+          "args": [
+            "--low-vram"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cheats",
       "label": "Enable cheats",
       "group": "Cheat Manager",

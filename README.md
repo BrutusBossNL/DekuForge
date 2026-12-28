@@ -33,6 +33,15 @@ The last NX2navi-based release is [DekuForge 0.3.0 Legacy](https://github.com/Br
 It is retained for existing users as a frozen release. All new development
 and releases use the independent build path.
 
+### Lower video memory use
+
+In Preview 0.4.10-preview.1, try **Game Settings ? Video ? Low VRAM mode**
+in RecompLauncher if you experience frame drops on a 4 GB graphics card.
+It requests 720p output, reduces detail on large textures, limits GPU buffer
+mirrors to 256 MiB and turns off frame interpolation. Select **Use game
+settings** to return to your usual profile on the next launch. Performance
+on the reported Radeon RX 6500 XT still needs confirmation.
+
 ## Features
 
 - The default independent backend reports its real capabilities with `--doctor`.

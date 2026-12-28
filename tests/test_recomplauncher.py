@@ -79,6 +79,39 @@ class RecompLauncherTests(unittest.TestCase):
             managed.apply_settings(shared, game)
             self.assertEqual(game.read_bytes().splitlines(), [b"refill_bombs=1", b"enable_cheats=1", b"auto-refill_hearts=1"])
 
+    def test_managed_play_sets_memory_limits_only_when_requested(self):
+        manifest = json.loads((ROOT / "recomplauncher.json").read_text())
+        profile = next(row for row in manifest["settings"] if row["id"] == "low_vram")
+        self.assertEqual(profile["in"], "args")
+        self.assertEqual([choice["args"] for choice in profile["choices"]], [[], ["--low-vram"]])
+        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "ROOT", Path(folder).resolve()):
+            data = managed.ROOT / "recompdata"
+            data.mkdir()
+            receipt = data / "ready.json"
+            receipt.write_text(json.dumps(managed.build_identity()))
+            game = managed.ROOT / "build/game.exe"
+            game.parent.mkdir()
+            settings = data / "hookshot_options.ini"
+            original = b"quality_preset=0\noutput_res=1920x1080\nenable_cheats=1\n"
+            settings.write_bytes(original)
+            for enabled in (True, False):
+                options = {"args": [str(game), "--user", "old"], "env": {"RX_VK_LOAD": "start"}}
+                with (patch.object(managed, "prepared_game", return_value=game),
+                      patch.object(managed, "launch_options", return_value=options),
+                      patch("dekuforge.open_engine_mods.prepare_mods", return_value=options),
+                      patch.object(managed.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run):
+                    self.assertEqual(managed.play(data, receipt, low_vram=enabled), 0)
+                    self.assertEqual(run.call_args.args[0][-1], str(data / "user"))
+                    env = run.call_args.kwargs["env"]
+                    if enabled:
+                        self.assertEqual(env["HOS_HANDHELD"], "0")
+                        self.assertEqual(env["HOS_OUTPUT_RES"], "1280x720")
+                        self.assertEqual(env["RX_VK_FRAMEGEN"], "0")
+                        self.assertEqual(env["RX_VK_MIRROR_MB"], "256")
+                    else:
+                        self.assertEqual(env, {"RX_VK_LOAD": "start"})
+                    self.assertEqual(settings.read_bytes(), original)
+
     def test_manifest_uses_the_same_executable_and_supported_nup(self):
         config = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
         self.assertEqual(config["prepare"]["program"], ["DekuForge.exe"])
