@@ -94,6 +94,12 @@ game. Upcoming story names are hidden by default. See
 
 ### Cheat Manager
 
+Press **F1** and open **Cheat Manager**. Turn on **Enable cheats** and
+select the individual cheats you want. In Preview 0.4.10-preview.1,
+RecompLauncher also exposes the master switch, **Auto-refill hearts** and
+**Unlimited jumps** under Game Settings. Cheats are off by default. Rebuild
+the game with engine `.17` for the heart refill fix.
+
 The Cheat Manager is grouped into **Link**, **Equipment**, **World**,
 **Inventory**, **Ammunition**, and **Timers & minigames**. Link holds sprint,
 jumps, heart, wallet and magic refills. Inventory holds the individual edits

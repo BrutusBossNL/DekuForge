@@ -57,6 +57,28 @@ class RecompLauncherTests(unittest.TestCase):
             managed.apply_settings(shared, game)
             self.assertEqual(game.read_bytes(), shared.read_bytes())
 
+    def test_cheat_switches_match_the_runtime_and_keep_other_choices(self):
+        config = json.loads((ROOT / "recomplauncher.json").read_text())
+        switches = {s["id"]: s for s in config["settings"] if s["group"] == "Cheat Manager"}
+        expected = {"cheats": "enable_cheats", "hearts": "auto-refill_hearts", "jumps": "unlimited_jumps"}
+        for name, key in expected.items():
+            row = switches[name]
+            self.assertEqual(row["choices"][1]["set"], {key: "1"})
+            self.assertEqual(row["choices"][0]["set"], row["defaults"])
+            self.assertEqual(row["defaults"], {key: "0"})
+            if name != "cheats":
+                self.assertEqual(row["when"], {"enable_cheats": "1"})
+        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "ROOT", Path(folder).resolve()):
+            game = managed.ROOT / "build/game.ini"
+            game.parent.mkdir()
+            shared = managed.ROOT / "settings.ini"
+            shared.write_bytes(b"enable_cheats=1\nauto-refill_hearts=1\n")
+            managed.apply_settings(shared, game)
+            self.assertIn(b"quality_preset=6", game.read_bytes())
+            game.write_bytes(b"enable_cheats=0\nrefill_bombs=1\n")
+            managed.apply_settings(shared, game)
+            self.assertEqual(game.read_bytes().splitlines(), [b"refill_bombs=1", b"enable_cheats=1", b"auto-refill_hearts=1"])
+
     def test_manifest_uses_the_same_executable_and_supported_nup(self):
         config = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
         self.assertEqual(config["prepare"]["program"], ["DekuForge.exe"])

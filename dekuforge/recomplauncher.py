@@ -96,6 +96,10 @@ def prepare(filename, receipt):
     return 0
 
 
+MANAGED_SETTINGS = {b"fullscreen", b"vsync", b"frame_rate_cap", b"enable_cheats",
+                    b"auto-refill_hearts", b"unlimited_jumps"}
+
+
 def apply_settings(shared, game):
     """Overlay a partial launcher INI on the hardware profile created during warmup."""
     if not shared.is_file():
@@ -109,7 +113,7 @@ def apply_settings(shared, game):
     if not keys.intersection({b"options_version", b"quality_preset"}):
         existing = game.read_bytes() if game.is_file() else b""
         kept = [line for line in existing.splitlines() if line.partition(b"=")[0] not in keys]
-        if not existing and keys <= {b"fullscreen", b"vsync", b"frame_rate_cap"}:
+        if not existing and keys <= MANAGED_SETTINGS:
             # Opening any INI disables first-start detection. Re-enable Auto
             # and let it choose a tier (a zero budget means a manual override).
             kept.extend([b"quality_preset=6", b"memory_budget=1"])

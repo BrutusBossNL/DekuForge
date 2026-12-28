@@ -162,6 +162,79 @@
       "defaults": {
         "vsync": "0"
       }
+    },
+    {
+      "id": "cheats",
+      "label": "Enable cheats",
+      "group": "Cheat Manager",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "enable_cheats": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "enable_cheats": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "enable_cheats": "0"
+      },
+      "help": "Turn this on, then choose individual cheats here or press F1 in game to open Cheat Manager."
+    },
+    {
+      "id": "hearts",
+      "label": "Auto-refill hearts",
+      "group": "Cheat Manager",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "auto-refill_hearts": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "auto-refill_hearts": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "auto-refill_hearts": "0"
+      },
+      "when": {
+        "enable_cheats": "1"
+      }
+    },
+    {
+      "id": "jumps",
+      "label": "Unlimited jumps",
+      "group": "Cheat Manager",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "unlimited_jumps": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "unlimited_jumps": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "unlimited_jumps": "0"
+      },
+      "when": {
+        "enable_cheats": "1"
+      }
     }
   ]
 }
