@@ -23,6 +23,8 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### Patches (fixes)
 
+- Declare Straight to Game for RecompLauncher and check the local engine before direct play. [#19](https://github.com/BrutusBossNL/DekuForge/issues/19)
+
 - Restore automatic heart refill by reading Link's live health from his combat
   actor. The refill reads the current capacity and only applies while Link is alive.
 - Request the fishing game's normal landing transition after a successful hook
@@ -38,7 +40,7 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### Thank you
 
-- No additional PR or issue credits in this interval.
+- Thanks to [hammesmateus-sys](https://github.com/hammesmateus-sys) for [#19](https://github.com/BrutusBossNL/DekuForge/issues/19).
 
 ## v0.4.9-preview.1
 

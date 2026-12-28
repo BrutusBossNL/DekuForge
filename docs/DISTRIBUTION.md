@@ -49,7 +49,9 @@ Publish only one Windows ZIP. The in-app updater payload uses the
 DekuForge launchers find it by the asset name in the release descriptor.
 Experimental Actions artifacts retain the inner launcher ZIP.
 The portable ZIP runs a windowless setup from the player's NUP and uses the
-same executable to start the generated game. RecompLauncher manages updates
+same executable to start the generated game directly (`start.opens` is `game`).
+Play checks both the setup receipt and the engine recorded beside the game.
+Run **Set Up** if either is missing or out of date. RecompLauncher manages updates
 for that installation. Saves and the editable settings file live in
 `recompdata/`. Generated game files, tools and build caches remain local to
 the installed folder. Use the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)

@@ -28,11 +28,26 @@ class RecompLauncherTests(unittest.TestCase):
                 self.assertEqual(build.call_count, 2)
                 self.assertEqual(tools.call_count, 2)
 
+    def test_straight_to_game_requires_the_prepared_engine(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(managed, "build_output", return_value=Path(folder)):
+            output = Path(folder)
+            game = output / "DekuForgeGame.exe"
+            game.touch()
+            (output / ".dekuforge-native").touch()
+            info = output / "dekuforge-build-info.json"
+            with patch.object(managed, "launch_options", return_value={}):
+                self.assertIsNone(managed.prepared_game("a" * 64))
+                info.write_text(json.dumps({"engine_version": "older"}))
+                self.assertIsNone(managed.prepared_game("a" * 64))
+                info.write_text(json.dumps({"engine_version": managed.build_identity()["engine"]}))
+                self.assertEqual(managed.prepared_game("a" * 64), game)
+
     def test_manifest_uses_the_same_executable_and_supported_nup(self):
         config = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
         self.assertEqual(config["prepare"]["program"], ["DekuForge.exe"])
         self.assertEqual(config["start"]["program"], config["prepare"]["program"])
         self.assertEqual(config["prepare"]["args"], ["--recomp-prepare", "--game={input:game}"])
+        self.assertEqual(config["start"]["opens"], "game")
         self.assertEqual(config["start"]["args"], ["--recomp-play"])
         self.assertEqual(config["inputs"][0]["formats"], [{"type": "file", "extensions": ["nup"]}])
         self.assertIn(config["inputs"][0]["check"]["nup_build_id"],

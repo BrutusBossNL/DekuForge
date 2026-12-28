@@ -47,6 +47,9 @@ def build_output(index):
 def prepared_game(index):
     output = build_output(index)
     game = output / "DekuForgeGame.exe"
+    info = read_record(output / "dekuforge-build-info.json")
+    if info.get("engine_version") != build_identity()["engine"]:
+        return None
     if game.is_file() and (output / ".dekuforge-native").is_file() and launch_options(game) is not None:
         return game
     return None

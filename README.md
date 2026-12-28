@@ -19,7 +19,7 @@ their work on the engine.
 On Windows, install DekuForge through RecompLauncher and choose **Set Up**.
 Select your own unencrypted Ocarina of Time Switch `.nup` with the 1.1.1
 update. Setup verifies the copy, prepares the tools and builds the game on your
-PC. Press **Play** when it finishes. The standalone **DekuForge-Setup.exe**
+PC. **Play** starts the prepared game directly, without a second Play button. The standalone **DekuForge-Setup.exe**
 remains available and opens the DekuForge launcher, where **Build game** asks
 for the same NUP.
 
@@ -86,7 +86,7 @@ dodging first. The game's regular dodge button keeps its usual behavior.
 
 ### Adventure recap
 
-**Play** opens a read-only recap of the latest supported save from the active
+In the standalone launcher, **Play** opens a read-only recap of the latest supported save from the active
 build. It follows the launcher language and shows story milestones, side quests,
 and the DekuForge completion checklist. Choose **Continue to game** to start the
 game. Upcoming story names are hidden by default. See

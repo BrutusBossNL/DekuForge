@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "launcher": {
-    "version": "0.4.9-dev",
+    "version": "0.4.10-dev",
     "stage": "experimental",
     "bug_reports": true,
     "uninstaller": true,
