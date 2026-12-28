@@ -504,11 +504,13 @@ ui.main()
         self.assertTrue(self.game.exists())
 
     def test_game_launch_hides_and_restores_same_window(self):
-        process = Mock()
+        process = Mock(pid=123)
         process.poll.return_value = None
         with patch("dekuforge.ui.launch", return_value=process) as start:
             self.app.play()
+            self.wait_for_mods()  # Drain the asynchronous game_started event before assertions.
             start.assert_called_once_with(str(self.game))
+            self.assertIs(self.app.process, process)
             self.assertEqual(self.root.state(), "withdrawn")
             process.poll.return_value = 0
             process.returncode = 0

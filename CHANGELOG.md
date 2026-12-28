@@ -23,6 +23,8 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### Patches (fixes)
 
+- Wait for the asynchronous Play result in the Windows launcher test so a busy build cannot race the assertion.
+
 - Expose the master switch, automatic heart refill and unlimited jumps in RecompLauncher Game Settings. The Spanish report did not identify a specific cheat.
 
 - Keep first-run hardware selection and previously tuned options when RecompLauncher supplies just a few settings. The RTX 4060 player reported smoother later runs. The first-run cause on their system is unconfirmed.
