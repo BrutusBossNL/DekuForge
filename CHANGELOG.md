@@ -23,6 +23,8 @@ also check the tested Preview commit and record exactly what carried over.
 
 ### Patches (fixes)
 
+- Keep the lowest sampled presentation rate in the bounded log scan even after a recovery, and record Low VRAM mode in managed logs.
+
 - Add optional Low VRAM mode for RecompLauncher after the RX 6500 XT report. It reduces render and memory costs at the expense of image detail. A retest on that GPU is pending.
 
 - Wait for the asynchronous Play result in the Windows launcher test so a busy build cannot race the assertion.

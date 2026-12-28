@@ -131,7 +131,7 @@ def play(data, receipt, *, low_vram=False):
     if game is None:
         raise ValueError("The locally built game is missing. Run Set Up again.")
     from .open_engine_mods import prepare_mods
-    from .reports import read_log
+    from .reports import MAX_LOG, read_log
     options = prepare_mods(game, launch_options(game))
     if low_vram:
         # Keep the overrides in the child process. The renderer saves the
@@ -155,7 +155,9 @@ def play(data, receipt, *, low_vram=False):
         if log.is_file() and not log.is_symlink():
             destination = owned(data / "logs/game.log", ROOT)
             destination.parent.mkdir(exist_ok=True)
-            destination.write_text(read_log(log), encoding="utf-8")
+            mode = "on" if low_vram else "off"
+            header = f"[DekuForge] RecompLauncher Low VRAM mode {mode}\n"
+            destination.write_text(header + read_log(log, maximum=MAX_LOG - len(header)), encoding="utf-8")
     except (OSError, ValueError) as error:
         print(f"DekuForge could not preserve the last game log: {error}", file=sys.stderr)
     return code

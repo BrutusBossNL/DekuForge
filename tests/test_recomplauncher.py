@@ -91,6 +91,7 @@ class RecompLauncherTests(unittest.TestCase):
             receipt.write_text(json.dumps(managed.build_identity()))
             game = managed.ROOT / "build/game.exe"
             game.parent.mkdir()
+            (game.parent / "hookshot_log.txt").write_text("runtime log")
             settings = data / "hookshot_options.ini"
             original = b"quality_preset=0\noutput_res=1920x1080\nenable_cheats=1\n"
             settings.write_bytes(original)
@@ -111,6 +112,8 @@ class RecompLauncherTests(unittest.TestCase):
                     else:
                         self.assertEqual(env, {"RX_VK_LOAD": "start"})
                     self.assertEqual(settings.read_bytes(), original)
+                    mode = "on" if enabled else "off"
+                    self.assertIn(f"Low VRAM mode {mode}\nruntime log", (data / "logs/game.log").read_text())
 
     def test_manifest_uses_the_same_executable_and_supported_nup(self):
         config = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))

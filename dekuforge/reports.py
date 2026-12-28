@@ -25,6 +25,12 @@ _GAME_SIGNALS = re.compile(
 )
 
 
+_PRESENT_RATE = re.compile(
+    rb"^\[hos [^\]\r\n]+\] vi: [0-9]+ frames presented "
+    rb"\(([0-9]{1,5}\.[0-9]) fps over the last [0-9]+\.[0-9] s, interval [0-9]+\)\r?$"
+)
+
+
 def sanitize(text):
     text=re.sub(r"(?i)\b(?:github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9_]+)\b","[REDACTED TOKEN]",text)
     text=re.sub(r"(?im)((?:authorization|access_token|refresh_token|password|secret)\s*[:=]\s*)([^\r\n]+)",r"\1[REDACTED]",text)
@@ -93,12 +99,18 @@ def _game_signals(stream, start, end, budget):
         raise ValueError("Binary data refused in diagnostic log")
     # Both ends can begin or end inside a record.
     recent = defaultdict(lambda: deque(maxlen=3))
+    lowest_rate = None
     for index, line in enumerate(data.split(b"\n")[1:-1]):
         if len(line) > 400:
             continue
         match = _GAME_SIGNALS.match(line)
         if match:
             recent[match.lastgroup].append((index, line.rstrip(b"\r")))
+        elif rate := _PRESENT_RATE.match(line):
+            fps = float(rate[1])
+            if lowest_rate is None or fps < lowest_rate:
+                lowest_rate = fps
+                recent["slowest"] = [(index, line.rstrip(b"\r"))]
     if not recent:
         return b""
     header = b"[Selected game events earlier in the session]\n"

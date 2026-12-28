@@ -56,7 +56,10 @@ for that installation. Saves and the editable settings file live in
 `recompdata/`. Generated game files, tools and build caches remain local to
 the installed folder. A partial Game Settings INI overlays the local hardware
 profile. A full profile with a preset or options version replaces it. Use the [RecompLauncher SDK](https://github.com/elripalda/RecompLauncher/blob/main/docs/ADD-SUPPORT.md)
-when changing the manifest.
+when changing the manifest. Managed game logs identify Low VRAM mode.
+Bounded reports retain the slowest presentation sample found in the scanned
+portion of the omitted middle when space permits. This is a sample, not the
+minimum FPS of the entire session.
 
 Keep [CHANGELOG.md](https://github.com/BrutusBossNL/DekuForge/blob/main/CHANGELOG.md)
 current under **Unreleased (Experimental)**. Before publishing, identify the

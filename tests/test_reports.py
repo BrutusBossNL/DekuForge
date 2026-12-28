@@ -82,6 +82,20 @@ class ReportTests(unittest.TestCase):
             self.assertNotIn("over 40 0", text)
             self.assertLessEqual(len(text), 4000)
 
+    def test_lowest_fps_sample_survives_later_recovery_and_redaction(self):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "hookshot_log.txt"
+            filler = "ordinary output\n" * 1000
+            samples = "".join(
+                f"[hos Presentation Thread] vi: {frame} frames presented ({rate} fps over the last 5.0 s, interval 1)\n"
+                for frame, rate in enumerate(["48.7", "17.0", "57.8", "60.0", "58.5", "59.7"])
+            )
+            log.write_text(filler + samples + filler, encoding="utf-8")
+            excerpt = reports.read_log(log, maximum=4000)
+            self.assertIn("17.0 fps", excerpt)
+            self.assertNotIn("59.7 fps", excerpt)
+            self.assertLessEqual(len(excerpt), 4000)
+
     def test_direct_submission_posts_reviewed_text_without_any_file_upload(self):
         draft={"title":"Crash","details":"Reproduction","expected":"No crash","include_logs":True}
         response=Mock();response.__enter__=Mock(return_value=response);response.__exit__=Mock(return_value=False)
